@@ -24,6 +24,10 @@ CONF_STALE_REFS_PRUNE_DONE = "stale_refs_prune_done"
 # Hidden conf: Read every file again in the next sync, instead of only the new and changed ones?
 CONF_REREAD_ALL_FILES_DUE = "reread_all_files_due"
 
+# Hidden config marking that unchanged music files have been re-read for their classical
+# details
+CONF_CLASSICAL_REPARSE_DONE = "classical_reread_done"
+
 # Use a prefix: Authors/ narrators cannot be distinguished by their file path, like music artists.
 AUTHOR_ID_PREFIX: Final[str] = "author:"
 NARRATOR_ID_PREFIX: Final[str] = "narrator:"
