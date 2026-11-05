@@ -128,7 +128,7 @@ _TEMPORARY_ERRORS = (
 # provider, the music folder, the music services, then the online metadata providers
 _LOCAL_METADATA, _LOCAL_MUSIC, _MUSIC_SERVICE, _ONLINE_METADATA = range(4)
 # the single-value metadata fields an update writes over the stored ones (besides the description)
-_ARTIST_FIELDS = ("style", "mood", "life_span", "artist_entity_type", "label")
+_ARTIST_FIELDS = ("style", "mood", "life_span", "artist_entity_type", "country", "label")
 _ALBUM_FIELDS = ("review", "label", "release_date", "copyright", "explicit", "style", "mood")
 _TRACK_FIELDS = ("copyright", "explicit", "grouping", "release_date", "style", "mood")
 _LYRICS_ONLY = {ProviderFeature.TRACK_METADATA, ProviderFeature.LYRICS}
@@ -1075,7 +1075,8 @@ class MetadataEnrichmentMixin:
         """
         Fill an artist in from MusicBrainz and link it to the music providers MusicBrainz knows.
 
-        The artist takes its Discogs id, type and life dates, and a classical composer its period.
+        The artist takes its Discogs id, type, life dates and country, and a classical composer
+        its period.
         A classical composer, or a classical artist named in another script, takes the name and
         sort name MusicBrainz gives it in Latin script. Otherwise a classical artist takes the
         sort name MusicBrainz gives it.
