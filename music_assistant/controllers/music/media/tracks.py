@@ -55,9 +55,11 @@ from music_assistant.constants import (
     DB_TABLE_ALBUM_TRACKS,
     DB_TABLE_ALBUMS,
     DB_TABLE_ARTISTS,
+    DB_TABLE_PROVIDER_MAPPINGS,
     DB_TABLE_TRACK_ARTISTS,
     DB_TABLE_TRACK_CREDITS,
     DB_TABLE_TRACKS,
+    DB_TABLE_WORK_ARTISTS,
     DB_TABLE_WORKS,
 )
 from music_assistant.controllers.metadata.constants import MUSICBRAINZ_LINK_DOMAINS
@@ -134,6 +136,13 @@ PROVIDER_MATCH_ERRORS: Final[tuple[type[Exception], ...]] = (
 # the recording a found track is being stored as; no row of another song may take it in
 _RECORDING_BEING_STORED: ContextVar[MusicBrainzRecording | None] = ContextVar(
     "_RECORDING_BEING_STORED", default=None
+)
+# whether a source not in :streaming has the track aliased as t; one that is not loaded counts
+# as such, since it may be the user's own files
+_HAS_OWN_SOURCE: Final[str] = (
+    f"EXISTS (SELECT 1 FROM {DB_TABLE_PROVIDER_MAPPINGS} p WHERE p.media_type = "
+    f"'{MediaType.TRACK.value}' AND p.item_id = t.item_id "
+    "AND p.provider_instance NOT IN :streaming)"
 )
 
 
@@ -1063,6 +1072,54 @@ class TracksController(MediaControllerBase[Track]):
                 (library_track.external_ids - {(ExternalID.MB_RECORDING, release_track_id)})
                 | prov_track.external_ids,
             )
+
+    async def credit_work_composers(self, work_id: int) -> None:
+        """
+        Credit a work's composers on each of its library tracks that credits no composer.
+
+        The composers of a work that was looked up on MusicBrainz also replace those of a track
+        that credits none of them, unless a source other than a streaming service has the track.
+
+        :param work_id: Library id of the work.
+        """
+        replaced = await self._remove_other_composers(work_id)
+        added = await self.mass.music.database.execute_write(
+            f"INSERT OR IGNORE INTO {DB_TABLE_TRACK_CREDITS}"
+            "(track_id, artist_id, role, position) "
+            "SELECT t.item_id, wa.artist_id, wa.role, wa.position "
+            f"FROM {DB_TABLE_TRACKS} t JOIN {DB_TABLE_WORK_ARTISTS} wa "
+            "ON wa.work_id = t.work_id AND wa.role = :composer "
+            "WHERE t.work_id = :work_id "
+            f"AND NOT EXISTS (SELECT 1 FROM {DB_TABLE_TRACK_CREDITS} ta "
+            "WHERE ta.track_id = t.item_id AND ta.role = :composer)",
+            {"work_id": work_id, "composer": ArtistRole.COMPOSER.value},
+        )
+        if added:
+            await self.mass.music.classification.update_item(MediaType.WORK, work_id)
+        for artist_id in replaced:
+            await self.mass.music.classification.clear_composer_period(artist_id)
+
+    async def has_own_composer_credit(self, work_id: int) -> bool:
+        """
+        Return whether a source other than a streaming service credits a work's composer.
+
+        :param work_id: Library id of the work.
+        """
+        return bool(
+            await self.mass.music.database.get_rows_from_query(
+                f"SELECT 1 FROM {DB_TABLE_TRACKS} t "
+                f"JOIN {DB_TABLE_TRACK_CREDITS} k ON k.track_id = t.item_id AND k.role = :composer "
+                f"JOIN {DB_TABLE_WORK_ARTISTS} wa ON wa.work_id = t.work_id "
+                "AND wa.artist_id = k.artist_id AND wa.role = :composer "
+                f"WHERE t.work_id = :work_id AND {_HAS_OWN_SOURCE}",
+                {
+                    "work_id": work_id,
+                    "composer": ArtistRole.COMPOSER.value,
+                    "streaming": self._streaming_instances(),
+                },
+                limit=1,
+            )
+        )
 
     async def get_preview_url(self, provider_instance_id_or_domain: str, item_id: str) -> str:
         """Return url to short preview sample."""
@@ -2065,6 +2122,9 @@ class TracksController(MediaControllerBase[Track]):
         item.metadata.lrc_lyrics = normalize_lrc_lyrics(
             item.metadata.lrc_lyrics or extract_lrc_lyrics(item.metadata.lyrics)
         )
+        work_id = (
+            await self.mass.music.works.get_or_add_library_work_id(item.work) if item.work else None
+        )
         db_id = await self.mass.music.database.insert(
             self.db_table,
             {
@@ -2077,9 +2137,7 @@ class TracksController(MediaControllerBase[Track]):
                 "search_sort_name": create_safe_string(item.sort_name or "", True, True),
                 "timestamp_added": int(item.date_added.timestamp()) if item.date_added else UNSET,
                 "classical_tag": bool(item.metadata.classical_tag),
-                "work_id": await self.mass.music.works.get_or_add_library_work_id(item.work)
-                if item.work
-                else None,
+                "work_id": work_id,
                 "movement_number": item.movement_number,
                 "movement_total": item.movement_total,
                 "movement_name": item.movement_name,
@@ -2093,6 +2151,8 @@ class TracksController(MediaControllerBase[Track]):
         resolved_artists: dict[tuple[str, str], int] = {}
         await self._set_track_artists(db_id, item.artists, resolved_artists=resolved_artists)
         await self._set_credits(db_id, item.credits, resolved_artists=resolved_artists)
+        if work_id:
+            await self.credit_work_composers(work_id)
         # handle track album
         if item.album:
             await self._set_track_album(
@@ -2173,11 +2233,13 @@ class TracksController(MediaControllerBase[Track]):
         )
         await self._set_credits(
             db_id,
-            update.credits,
+            await self._without_other_composers(update, work_id, resolved_artists),
             overwrite=overwrite,
             replace=replace_credits,
             resolved_artists=resolved_artists,
         )
+        if work_id:
+            await self.credit_work_composers(work_id)
         # update/set track album
         if update.album and set_album:
             await self._set_track_album(
@@ -2367,6 +2429,75 @@ class TracksController(MediaControllerBase[Track]):
         if not any(self._serves_own_files(instance) for instance in instances):
             return True
         return tracks_share_title_or_artist(db_item, item)
+
+    async def _remove_other_composers(self, work_id: int) -> set[int]:
+        """Remove streaming tracks' composers that did not compose their work, return their ids."""
+        if not (composer_ids := await self._confirmed_composer_ids(work_id)):
+            return set()
+        rows = await self.mass.music.database.get_rows_from_query(
+            f"SELECT k.track_id, k.artist_id FROM {DB_TABLE_TRACK_CREDITS} k "
+            f"JOIN {DB_TABLE_TRACKS} t ON t.item_id = k.track_id "
+            "WHERE t.work_id = :work_id AND k.role = :composer "
+            f"AND NOT EXISTS (SELECT 1 FROM {DB_TABLE_TRACK_CREDITS} c WHERE c.track_id = t.item_id "
+            "AND c.role = :composer AND c.artist_id IN :composer_ids) "
+            f"AND NOT {_HAS_OWN_SOURCE}",
+            {
+                "work_id": work_id,
+                "composer": ArtistRole.COMPOSER.value,
+                "composer_ids": list(composer_ids),
+                "streaming": self._streaming_instances(),
+            },
+            limit=0,
+        )
+        for row in rows:
+            await self.mass.music.database.delete(
+                DB_TABLE_TRACK_CREDITS,
+                {
+                    "track_id": row["track_id"],
+                    "artist_id": row["artist_id"],
+                    "role": ArtistRole.COMPOSER.value,
+                },
+            )
+        return {int(row["artist_id"]) for row in rows}
+
+    async def _without_other_composers(
+        self, update: Track, work_id: int | None, resolved_artists: dict[tuple[str, str], int]
+    ) -> list[Credit]:
+        """Return an update's credits, without streaming composers that did not compose its work."""
+        streaming = self._streaming_instances()
+        composers = [x.artist for x in update.credits if x.role == ArtistRole.COMPOSER]
+        if (
+            not work_id
+            or not composers
+            or any(x.provider_instance not in streaming for x in update.provider_mappings)
+            or not (composer_ids := await self._confirmed_composer_ids(work_id))
+        ):
+            return update.credits
+        for composer in composers:
+            if await self._get_credit_artist_id(composer, resolved_artists) in composer_ids:
+                return update.credits
+        return [x for x in update.credits if x.role != ArtistRole.COMPOSER]
+
+    async def _confirmed_composer_ids(self, work_id: int) -> set[int]:
+        """Return the composers of a work once it was looked up on MusicBrainz, else nothing."""
+        # before that lookup a work has the composers of its first track
+        rows = await self.mass.music.database.get_rows_from_query(
+            f"SELECT wa.artist_id FROM {DB_TABLE_WORK_ARTISTS} wa "
+            f"JOIN {DB_TABLE_WORKS} w ON w.item_id = wa.work_id "
+            "WHERE w.item_id = :work_id AND wa.role = :composer "
+            "AND json_extract(w.metadata, '$.last_musicbrainz_lookup') IS NOT NULL",
+            {"work_id": work_id, "composer": ArtistRole.COMPOSER.value},
+            limit=0,
+        )
+        return {int(row["artist_id"]) for row in rows}
+
+    def _streaming_instances(self) -> list[str]:
+        """Return the instance ids of the loaded streaming providers."""
+        return [
+            x.instance_id
+            for x in self.mass.providers
+            if isinstance(x, MusicProvider) and x.is_streaming_provider
+        ]
 
     def _serves_own_files(self, provider_instance: str) -> bool:
         """Return True if a provider instance serves the user's own files."""
