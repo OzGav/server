@@ -1,34 +1,17 @@
 """
 MusicBrainz work enrichment for the Metadata Controller.
 
-Provides the WorkEnrichmentMixin, mixed into the MetaDataController, which fills the empty
-fields of library works in from MusicBrainz: their type, year, language, catalog numbers, key
-and composers. Every library work is a MusicBrainz work, found through its own
-MusicBrainz id. The composers MusicBrainz names for a work without any are taken from the
-library's own artists, and are credited on its tracks without a composer too.
-
-Library works that turn out to be the same MusicBrainz work are merged into the one with
-the most tracks. A work gets linked to the library works MusicBrainz lists as its
-originals or arrangements, and a part of a larger work, such as an aria or a movement, to
-the work right above it, such as the act of an opera; a typed work below no typed level,
-such as a concerto of a set, only when the library has that work. A level the library
-lacks is added without tracks, named in the user's language, together with the levels above
-it up to the topmost typed one, or up to the top when none is typed.
-A work looked up for the first time, and a level added, takes in the library works
-MusicBrainz lists as its parts, such as the pieces of a set, and a part whose parent is
-further up its MusicBrainz hierarchy moves under the level right above it.
-
-A work looked up for the first time takes its MusicBrainz name, in the user's language, and
-lists the catalog numbers in its name first.
-A work refreshed by hand is looked up again as on its first lookup, taking MusicBrainz's
-current name, version, type, year, language, key, catalog numbers, parent, parts and
-arrangements; a work MusicBrainz merged into another takes the other's id.
+Provides the WorkEnrichmentMixin, mixed into the MetaDataController, which fills library works
+in from MusicBrainz: their details, composers, movements, arrangements and the works they are
+part of. Library works that turn out to be the same MusicBrainz work are merged.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
+from dataclasses import replace
 from time import time
 from typing import TYPE_CHECKING
 
@@ -40,19 +23,27 @@ from music_assistant_models.media_items.metadata import MediaItemMetadata
 
 from music_assistant.constants import (
     DB_TABLE_EXTERNAL_ID_LOOKUP,
+    DB_TABLE_TRACKS,
     DB_TABLE_WORKS,
 )
+from music_assistant.controllers.music.helpers import PIECE_NUMBERS, group_piece
 from music_assistant.helpers.compare import is_named_by
-from music_assistant.helpers.work_titles import parse_catalog_numbers
+from music_assistant.helpers.work_titles import (
+    parse_catalog_numbers,
+    part_label,
+    part_name,
+    without_movement_number,
+    without_part_subtitle,
+)
 from music_assistant.providers.musicbrainz.provider import MusicbrainzProvider
 
 from .constants import MAX_MUSICBRAINZ_WORK_DEPTH
-from .helpers import fill_artist_from_musicbrainz, musicbrainz_work_name
+from .helpers import fill_artist_from_musicbrainz, is_latin, musicbrainz_work_name
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from music_assistant_models.media_items import Album
+    from music_assistant_models.media_items import Album, WorkMovement
 
     from music_assistant import MusicAssistant
     from music_assistant.providers.musicbrainz.models import (
@@ -152,6 +143,14 @@ class WorkEnrichmentMixin:
         if survivor := await self._merge_duplicate_works(work, hierarchy[0].id):
             work = survivor
             _fill_work_from_musicbrainz(work, hierarchy, reload)
+        movements: list[WorkMovement] | None = None
+        stored_movements = await works.get_movements(int(work.item_id))
+        if first_lookup or not stored_movements:
+            movements = await self._shown_movements(
+                musicbrainz, hierarchy[0], force_refresh, fetched_works
+            )
+            # the pieces stored under its groups, such as the scenes of a number, stay
+            movements += _pieces_of_groups(stored_movements, movements)
         mb_composers = _composer_relations(hierarchy)
         new_composers: list[Artist] = []
         if not work.composers or await self._has_other_composers(work, mb_composers):
@@ -159,16 +158,22 @@ class WorkEnrichmentMixin:
         if new_composers:
             await works.set_composers(int(work.item_id), new_composers)
             work.composers = UniqueList(new_composers)
-        moved_from = await self._set_parent_work(musicbrainz, work, hierarchy, reload)
+        moved_from = await self._set_parent_work(
+            musicbrainz, work, hierarchy, reload, force_refresh, fetched_works
+        )
         # a library update keeps the parent a work has, so a move is stored with the work
-        await works.update_from_musicbrainz(work, replace=reload, parent=moved_from is not None)
+        await works.update_from_musicbrainz(
+            work, replace=reload, parent=moved_from is not None, movements=movements
+        )
         if first_lookup:
             await self._take_musicbrainz_name(work, hierarchy, reload)
         await self._link_arrangements(int(work.item_id), hierarchy[0], replace=reload)
         if moved_from:
             await works.remove_if_empty(moved_from.item_id)
         if first_lookup:
-            await self._adopt_parts(int(work.item_id), hierarchy)
+            await self._adopt_parts(
+                musicbrainz, int(work.item_id), hierarchy, force_refresh, fetched_works
+            )
         if not new_composers:
             await self._identify_sole_composer(musicbrainz, work, mb_composers, force_refresh)
         # read again, as the composers may have been merged above
@@ -176,6 +181,9 @@ class WorkEnrichmentMixin:
         await self.mass.music.classification.set_composer_periods(
             int(x.item_id) for x in work.composers
         )
+        if reload:
+            await self._number_movement_tracks(work)
+        await self._move_movement_tracks(musicbrainz, work, hierarchy, force_refresh, fetched_works)
         # marked once every step is done, so a lookup cut short is done again on the next run
         looked_up = int(time())
         given.metadata.last_musicbrainz_lookup = work.metadata.last_musicbrainz_lookup = looked_up
@@ -203,6 +211,8 @@ class WorkEnrichmentMixin:
         work: Work,
         hierarchy: Sequence[MusicBrainzWork],
         reload: bool,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> Work | None:
         """Give a work its parent as MusicBrainz has it, return the parent it moved away from."""
         old_parent = (
@@ -215,7 +225,9 @@ class WorkEnrichmentMixin:
         if levels and (
             not old_parent or reload or _gives_way_to_musicbrainz(old_parent, hierarchy)
         ):
-            parent = await self._get_or_add_parent_work(musicbrainz, levels, work)
+            parent = await self._get_or_add_parent_work(
+                musicbrainz, levels, work, force_refresh, fetched_works
+            )
             work.parent_work = ItemMapping.from_item(parent)
             return old_parent if old_parent and old_parent.item_id != parent.item_id else None
         if reload and old_parent:
@@ -269,8 +281,11 @@ class WorkEnrichmentMixin:
 
     async def _adopt_parts(
         self,
+        musicbrainz: MusicbrainzProvider,
         work_id: int,
         hierarchy: Sequence[MusicBrainzWork],
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
         child_id: int | None = None,
     ) -> None:
         """Move the library works MusicBrainz lists as parts of a work under it, except the child."""
@@ -292,10 +307,181 @@ class WorkEnrichmentMixin:
         )
         for row in rows:
             sibling = await works.get_library_item(row["item_id"])
-            if sibling.mbid in part_ids:
-                await works.set_parent_work(int(sibling.item_id), work_id)
-                if sibling.parent_work and int(sibling.parent_work.item_id) != work_id:
-                    await works.remove_if_empty(sibling.parent_work.item_id)
+            # the MusicBrainz work of a part is read only to move its tracks
+            if sibling.mbid not in part_ids or not (
+                mb_sibling := await self._get_work_details(
+                    musicbrainz, sibling.mbid, force_refresh, fetched_works
+                )
+            ):
+                continue
+            await works.set_parent_work(int(sibling.item_id), work_id)
+            await self._move_movement_tracks(
+                musicbrainz, sibling, [mb_sibling, *hierarchy], force_refresh, fetched_works
+            )
+            if sibling.parent_work and int(sibling.parent_work.item_id) != work_id:
+                await works.remove_if_empty(sibling.parent_work.item_id)
+
+    async def _move_movement_tracks(
+        self,
+        musicbrainz: MusicbrainzProvider,
+        work: Work,
+        hierarchy: Sequence[MusicBrainzWork],
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> None:
+        """Move the tracks of a movement work onto the library work right above it, if any."""
+        if len(hierarchy) < 2:
+            return
+        mb_work, mb_parent = hierarchy[0], hierarchy[1]
+        works = self.mass.music.works
+        parent = await works.get_library_item_by_external_id(mb_parent.id, ExternalID.MB_WORK)
+        if not parent or parent.item_id == work.item_id:
+            return
+        database = self.mass.music.database
+        # only the tracks performing the movement alone
+        rows = await database.get_rows_from_query(
+            f"SELECT item_id, movement_name FROM {DB_TABLE_TRACKS} t WHERE work_id = :work_id "
+            f"AND NOT EXISTS (SELECT 1 FROM {DB_TABLE_EXTERNAL_ID_LOOKUP} e "
+            "WHERE e.media_type = :media_type AND e.item_id = t.item_id "
+            "AND e.external_id_type = :id_type AND e.external_id NOT IN :chain_ids)",
+            {
+                "work_id": int(work.item_id),
+                "media_type": MediaType.TRACK.value,
+                "id_type": ExternalID.MB_WORK.value,
+                # the ids of the works above, which tags may name together with the movement
+                "chain_ids": [x.id for x in hierarchy],
+            },
+            limit=0,
+        )
+        if not rows:
+            return
+        track_ids = [int(row["item_id"]) for row in rows]
+        if movement := mb_parent.part_movement(mb_work.id):
+            movement = await self._shown_movement(
+                musicbrainz, mb_parent, movement, force_refresh, fetched_works
+            )
+        number, mb_name = (movement.number, movement.name) if movement else (None, mb_work.title)
+        for row in rows:
+            # the track's own name of the movement, in its language and setting sections apart
+            # that MusicBrainz joins, such as a Christe within the Kyrie
+            name = row["movement_name"]
+            # a track linked by its file's tags lacks the movement's id, without which a move of
+            # the work above would later take it on as performing that whole work
+            await self.mass.music.tracks.set_work(
+                int(row["item_id"]),
+                int(parent.item_id),
+                number,
+                without_movement_number(name or mb_name),
+                mb_work_id=mb_work.id,
+            )
+        self.logger.debug(
+            'Moved %s tracks of work "%s" onto "%s"', len(rows), work.name, parent.name
+        )
+        if number is not None:
+            await self._store_group_pieces(int(parent.item_id), number, mb_work)
+        await self.mass.music.classification.update(track_ids=track_ids)
+        await self.mass.music.tracks.credit_work_composers(int(parent.item_id))
+        await self.mass.music.works.remove_if_empty(work.item_id)
+
+    async def _number_movement_tracks(self, work: Work) -> None:
+        """Give the tracks of a work performing one movement it lists that movement's number."""
+        numbers = {
+            x.mbid.casefold(): x.number
+            for x in await self.mass.music.works.get_movements(int(work.item_id))
+            if x.parent is None and x.mbid
+        }
+        if not numbers:
+            return
+        database = self.mass.music.database
+        rows = await database.get_rows_from_query(
+            f"SELECT t.item_id, t.movement_number, e.external_id FROM {DB_TABLE_TRACKS} t "
+            f"JOIN {DB_TABLE_EXTERNAL_ID_LOOKUP} e ON e.media_type = :media_type "
+            "AND e.item_id = t.item_id AND e.external_id_type = :id_type "
+            "WHERE t.work_id = :work_id",
+            {
+                "work_id": int(work.item_id),
+                "media_type": MediaType.TRACK.value,
+                "id_type": ExternalID.MB_WORK.value,
+            },
+            limit=0,
+        )
+        performed: dict[int, tuple[int | None, set[int]]] = {}
+        for row in rows:
+            found = performed.setdefault(row["item_id"], (row["movement_number"], set()))[1]
+            if (number := numbers.get(row["external_id"].casefold())) is not None:
+                found.add(number)
+        for track_id, (stored, found) in performed.items():
+            # a track performing several movements has no number of one
+            if len(found) == 1:
+                number = found.pop()
+                if number != stored:
+                    await self.mass.music.tracks.set_movement_number(track_id, number)
+
+    async def _store_group_pieces(
+        self, work_id: int, number: int, mb_group: MusicBrainzWork
+    ) -> None:
+        """Store the pieces of a group in the movements of the work listing it, under the group."""
+        if not (pieces := mb_group.movements):
+            return
+        stored = await self.mass.music.works.get_movements(work_id)
+        movements = [
+            *(x for x in stored if x.parent != number),
+            *(group_piece(number, x) for x in pieces),
+        ]
+        await self.mass.music.works.set_movements(work_id, movements)
+
+    async def _shown_movements(
+        self,
+        musicbrainz: MusicbrainzProvider,
+        mb_work: MusicBrainzWork,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> list[WorkMovement]:
+        """Return the movements of a MusicBrainz work named as its list of movements shows them."""
+        movements = mb_work.movements
+        shown = [
+            await self._shown_movement(musicbrainz, mb_work, x, force_refresh, fetched_works)
+            for x in movements
+        ]
+        # movements named alike, such as two acts of different versions, keep MusicBrainz's names
+        counts = Counter(x.name for x in shown)
+        return [
+            movement if new.name != movement.name and counts[new.name] > 1 else new
+            for movement, new in zip(movements, shown, strict=True)
+        ]
+
+    async def _shown_movement(
+        self,
+        musicbrainz: MusicbrainzProvider,
+        mb_work: MusicBrainzWork,
+        movement: WorkMovement,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> WorkMovement:
+        """Return a movement of a MusicBrainz work named as the work's movement list shows it."""
+        name, work_name = movement.name, mb_work.title
+        part: MusicBrainzWork | None = None
+        if not is_latin(name) and movement.mbid:
+            part = await self._get_work_details(
+                musicbrainz, movement.mbid, force_refresh, fetched_works
+            )
+            work_name = musicbrainz_work_name(mb_work, self.preferred_language)
+            if part and is_latin(latin := musicbrainz_work_name(part, self.preferred_language)):
+                name = part_name(latin, work_name)
+        # part_label reads the end of a work's name, which an act's subtitle must not end
+        if not (label := part_label(f"{without_part_subtitle(work_name)}: {name}")):
+            return replace(movement, name=name)
+        if not part and movement.mbid:
+            part = await self._get_work_details(
+                musicbrainz, movement.mbid, force_refresh, fetched_works
+            )
+        if not part:
+            return replace(movement, name=name)
+        if part.movements:
+            return replace(movement, name=label)
+        # a single piece named after its act, such as "Atto III. Intermezzo"
+        own_name = name[len(without_part_subtitle(name)) :]
+        return replace(movement, name=own_name[2:] if own_name.startswith(". ") else name)
 
     async def _with_parent_works(
         self,
@@ -341,7 +527,12 @@ class WorkEnrichmentMixin:
         return await works.get_library_item(survivor_id)
 
     async def _get_or_add_parent_work(
-        self, musicbrainz: MusicbrainzProvider, levels: Sequence[MusicBrainzWork], child: Work
+        self,
+        musicbrainz: MusicbrainzProvider,
+        levels: Sequence[MusicBrainzWork],
+        child: Work,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> Work:
         """Return the library work of the first given level, adding the levels the library lacks."""
         mb_work = levels[0]
@@ -349,7 +540,9 @@ class WorkEnrichmentMixin:
         if holder := await works.get_library_item_by_external_id(mb_work.id, ExternalID.MB_WORK):
             return holder
         grandparent = (
-            await self._get_or_add_parent_work(musicbrainz, levels[1:], child)
+            await self._get_or_add_parent_work(
+                musicbrainz, levels[1:], child, force_refresh, fetched_works
+            )
             if len(levels) > 1
             else None
         )
@@ -366,9 +559,19 @@ class WorkEnrichmentMixin:
             parent_work=ItemMapping.from_item(grandparent) if grandparent else None,
         )
         _fill_work_from_musicbrainz(parent, levels)
+        movements = await self._shown_movements(musicbrainz, mb_work, force_refresh, fetched_works)
         added = await works.create_library_item(parent)
+        if movements:
+            await works.set_movements(int(added.item_id), movements)
         await self._link_arrangements(int(added.item_id), mb_work)
-        await self._adopt_parts(int(added.item_id), levels, int(child.item_id))
+        await self._adopt_parts(
+            musicbrainz,
+            int(added.item_id),
+            levels,
+            force_refresh,
+            fetched_works,
+            int(child.item_id),
+        )
         return added
 
     async def _link_arrangements(
@@ -486,6 +689,22 @@ def _fill_work_from_musicbrainz(
         work.catalog_numbers = _catalog_numbers(mb_work, work.name) or _named_catalog_numbers(
             work.name, hierarchy[1:]
         )
+
+
+def _pieces_of_groups(
+    stored: Sequence[WorkMovement], movements: Sequence[WorkMovement]
+) -> list[WorkMovement]:
+    """Return the stored pieces of groups, under the numbers the groups have in the movements."""
+    numbers = {x.mbid: x.number for x in movements if x.mbid}
+    # MusicBrainz can have moved a group to another number since its pieces were stored
+    groups = {x.number: numbers.get(x.mbid or "", x.number) for x in stored if x.parent is None}
+    return [
+        group_piece(
+            groups.get(x.parent, x.parent), replace(x, number=x.number - x.parent * PIECE_NUMBERS)
+        )
+        for x in stored
+        if x.parent is not None
+    ]
 
 
 def _gives_way_to_musicbrainz(parent: Work, hierarchy: Sequence[MusicBrainzWork]) -> bool:

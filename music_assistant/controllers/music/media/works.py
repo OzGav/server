@@ -23,6 +23,7 @@ from music_assistant_models.media_items import (
     ItemMappingSummary,
     UniqueList,
     Work,
+    WorkMovement,
     WorkSummary,
 )
 
@@ -35,12 +36,13 @@ from music_assistant.constants import (
 from music_assistant.controllers.music.helpers import search_name_match_clause
 from music_assistant.controllers.music.sorting import get_listing_default_direction
 from music_assistant.helpers.database import UNSET
-from music_assistant.helpers.json import json_loads, serialize_to_json
+from music_assistant.helpers.json import json_dumps, json_loads, serialize_to_json
 
 from .base import SUPPRESS_MEDIA_ITEM_UPDATES, MediaControllerBase
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
+
 
 # the first composer of a work, for sorting works by composer
 FIRST_COMPOSER_SORT_NAME = f"""(SELECT artists.search_sort_name FROM {DB_TABLE_WORK_ARTISTS}
@@ -412,7 +414,11 @@ class WorksController(MediaControllerBase[Work]):
         )
 
     async def update_from_musicbrainz(
-        self, work: Work, replace: bool = False, parent: bool = False
+        self,
+        work: Work,
+        replace: bool = False,
+        parent: bool = False,
+        movements: Sequence[WorkMovement] | None = None,
     ) -> None:
         """
         Store a library work filled in from MusicBrainz.
@@ -423,6 +429,7 @@ class WorksController(MediaControllerBase[Work]):
         :param work: The library work, filled in from MusicBrainz.
         :param replace: Replace the stored type, year, language and key by the work's as well.
         :param parent: Replace the stored parent work by the work's as well, also when it has none.
+        :param movements: The movements to replace the stored ones by, None to keep those.
         """
         db_id = int(work.item_id)
         stored_type = (await self.get_library_item(db_id)).work_type if replace else None
@@ -437,6 +444,8 @@ class WorksController(MediaControllerBase[Work]):
             }
         if parent:
             values["parent_work_id"] = int(work.parent_work.item_id) if work.parent_work else None
+        if movements is not None:
+            values["musicbrainz_movements"] = _movements_json(movements)
         await self.mass.music.database.update(self.db_table, {"item_id": db_id}, values)
         await self.update_item_in_library(db_id, work)
         if replace and work.work_type != stored_type:
@@ -460,6 +469,32 @@ class WorksController(MediaControllerBase[Work]):
         """
         await self.mass.music.database.update(
             self.db_table, {"item_id": work_id}, {"parent_work_id": parent_id}
+        )
+        library_item = await self.get_library_item(work_id)
+        self.mass.signal_event(EventType.MEDIA_ITEM_UPDATED, library_item.uri, library_item)
+
+    async def get_movements(self, work_id: int) -> list[WorkMovement]:
+        """
+        Return the movements MusicBrainz lists for a library work, with any pieces of its groups.
+
+        :param work_id: Library id of the work.
+        """
+        row = await self.mass.music.database.get_row(self.db_table, {"item_id": work_id})
+        if row is None or not row["musicbrainz_movements"]:
+            return []
+        return [WorkMovement.from_dict(x) for x in json_loads(row["musicbrainz_movements"])]
+
+    async def set_movements(self, work_id: int, movements: Sequence[WorkMovement]) -> None:
+        """
+        Replace the movements stored for a library work, a library update keeps them.
+
+        :param work_id: Library id of the work.
+        :param movements: The movements, with any pieces of its groups.
+        """
+        await self.mass.music.database.update(
+            self.db_table,
+            {"item_id": work_id},
+            {"musicbrainz_movements": _movements_json(movements)},
         )
         library_item = await self.get_library_item(work_id)
         self.mass.signal_event(EventType.MEDIA_ITEM_UPDATED, library_item.uri, library_item)
@@ -669,6 +704,12 @@ class WorksController(MediaControllerBase[Work]):
             "WHERE parent_work_id = :source_id",
             ids,
         )
+        await database.execute_write(
+            f"UPDATE {DB_TABLE_WORKS} SET musicbrainz_movements = (SELECT musicbrainz_movements "
+            f"FROM {DB_TABLE_WORKS} WHERE item_id = :source_id) "
+            "WHERE item_id = :target_id AND musicbrainz_movements IS NULL",
+            ids,
+        )
         # the two works may have been part of one another
         await database.execute_write(
             f"UPDATE {DB_TABLE_WORKS} SET parent_work_id = NULL "
@@ -786,6 +827,11 @@ class WorksController(MediaControllerBase[Work]):
             _summary_mappings(json_loads(db_row["arrangement_of"]), MediaType.WORK)
         )
         return item
+
+
+def _movements_json(movements: Sequence[WorkMovement]) -> str | None:
+    """Return the stored form of a work's MusicBrainz movements, None when there are none."""
+    return json_dumps([x.to_dict() for x in movements]) if movements else None
 
 
 def _catalog_sort_key(catalog_numbers: list[str]) -> str | None:

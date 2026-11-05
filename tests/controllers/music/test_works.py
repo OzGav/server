@@ -12,6 +12,7 @@ import pytest
 from music_assistant_models.auth import User, UserRole
 from music_assistant_models.enums import (
     ArtistRole,
+    EventType,
     ExternalID,
     MediaType,
     SortDirection,
@@ -29,6 +30,7 @@ from music_assistant_models.media_items import (
     TrackSummary,
     UniqueList,
     Work,
+    WorkMovement,
     WorkSummary,
 )
 
@@ -642,6 +644,22 @@ async def test_track_overwrite_replaces_work(mass: MusicAssistant) -> None:
     assert overwritten.movement_number == 3
 
 
+async def _add_act(mass: MusicAssistant) -> tuple[Work, str, str]:
+    """Add an act listing two numbers by MusicBrainz id, return it with their ids."""
+    first, second = _mbid(), _mbid()
+    act = await _add_work(
+        mass,
+        f"Act {_token()}",
+        mbid=_mbid(),
+    )
+    movements = [
+        WorkMovement(number=1, name="No. 1", mbid=first),
+        WorkMovement(number=2, name="No. 2", mbid=second),
+    ]
+    await mass.music.works.set_movements(int(act.item_id), movements)
+    return act, first, second
+
+
 async def _overwrite_with_tag_work(mass: MusicAssistant, track: Track, mbid: str) -> Track:
     """Overwrite a library track as its file names a work by MusicBrainz id, return it stored."""
     update = await mass.music.tracks.get_library_item(track.item_id)
@@ -658,11 +676,26 @@ def _track_work_ids(track: Track) -> set[str]:
     return {value for id_type, value in track.external_ids if id_type == ExternalID.MB_WORK}
 
 
+async def test_track_overwrite_naming_its_movement_keeps_its_place(mass: MusicAssistant) -> None:
+    """An overwrite naming the movement a track performs keeps its work, number and name."""
+    act, _first, second = await _add_act(mass)
+    track = await _add_track(mass, act, movement_number=2, movement_name="No. 2")
+    before = await _library_work_ids(mass)
+
+    stored = await _overwrite_with_tag_work(mass, track, second.upper())
+
+    assert stored.work is not None
+    assert stored.work.item_id == act.item_id
+    assert (stored.movement_number, stored.movement_name) == (2, "No. 2")
+    assert await _library_work_ids(mass) == before
+    assert {x.casefold() for x in _track_work_ids(stored)} == {second}
+
+
 async def test_track_overwrite_naming_its_own_work_takes_the_movement_of_the_update(
     mass: MusicAssistant,
 ) -> None:
     """An overwrite naming the track's own work keeps it there with the update's movement."""
-    act = await _add_work(mass, f"Act {_token()}", mbid=_mbid())
+    act, _first, _second = await _add_act(mass)
     track = await _add_track(mass, act, movement_number=2, movement_name="No. 2")
     assert act.mbid is not None
 
@@ -1079,6 +1112,87 @@ async def test_parts_are_listed_through_their_work(mass: MusicAssistant) -> None
 
     assert sorted(_ids(listed)) == sorted([opera.item_id, lone.item_id])
     assert _ids(by_part) == [opera.item_id]
+
+
+async def test_track_moves_onto_a_work_as_a_movement(
+    mass: MusicAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A track placed on a work as a movement is stored and signalled."""
+    composer = await _add_artist(mass, "Composer")
+    movement = await _add_work(mass, f"Movement {_token()}", [composer])
+    work = await _add_work(mass, f"Work {_token()}", [composer])
+    track = await _add_track(mass, movement)
+    mbid = str(uuid4())
+    signal = Mock()
+    monkeypatch.setattr(mass, "signal_event", signal)
+
+    await mass.music.tracks.set_work(int(track.item_id), int(work.item_id), 2, "Andante", mbid)
+
+    stored = await mass.music.tracks.get_library_item(track.item_id)
+    assert stored.work is not None
+    assert stored.work.item_id == work.item_id
+    assert (stored.movement_number, stored.movement_name) == (2, "Andante")
+    assert (ExternalID.MB_WORK, mbid) in stored.external_ids
+    assert signal.call_args.args[:2] == (EventType.MEDIA_ITEM_UPDATED, stored.uri)
+
+    await mass.music.tracks.set_movement_number(int(track.item_id), 3)
+    assert (await mass.music.tracks.get_library_item(track.item_id)).movement_number == 3
+    assert signal.call_count == 2
+
+
+async def test_work_movements_are_replaced_and_signalled(
+    mass: MusicAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The movements stored for a work are replaced as a whole and signalled."""
+    work = await _add_work(mass, f"Work {_token()}", [await _add_artist(mass, "Composer")])
+    signal = Mock()
+    monkeypatch.setattr(mass, "signal_event", signal)
+    movements = [WorkMovement(number=1, name="Allegro"), WorkMovement(number=2, name="Adagio")]
+
+    await mass.music.works.set_movements(int(work.item_id), movements)
+
+    assert await mass.music.works.get_movements(int(work.item_id)) == movements
+    assert signal.call_args.args[:2] == (EventType.MEDIA_ITEM_UPDATED, work.uri)
+
+
+async def test_older_copy_of_a_work_keeps_the_movements_stored_since(mass: MusicAssistant) -> None:
+    """Saving a work read before its movements were replaced leaves the new ones."""
+    work = await _add_work(mass, f"Work {_token()}", [await _add_artist(mass, "Composer")])
+    await mass.music.works.set_movements(int(work.item_id), [WorkMovement(number=1, name="Lento")])
+    older = await mass.music.works.get_library_item(work.item_id)
+    movements = [WorkMovement(number=1, name="Largo"), WorkMovement(number=2, name="Presto")]
+    await mass.music.works.set_movements(int(work.item_id), movements)
+
+    await mass.music.works.update_item_in_library(work.item_id, older)
+
+    assert await mass.music.works.get_movements(int(work.item_id)) == movements
+
+
+async def test_musicbrainz_update_replaces_the_movements_of_a_work(mass: MusicAssistant) -> None:
+    """A MusicBrainz update replaces the stored movements, also by none, or leaves them alone."""
+    work = await _add_work(mass, f"Work {_token()}", [await _add_artist(mass, "Composer")])
+    await mass.music.works.set_movements(int(work.item_id), [WorkMovement(number=1, name="Lento")])
+
+    await mass.music.works.update_from_musicbrainz(work)
+    kept = await mass.music.works.get_movements(int(work.item_id))
+    await mass.music.works.update_from_musicbrainz(work, movements=[])
+
+    assert [x.name for x in kept] == ["Lento"]
+    assert await mass.music.works.get_movements(int(work.item_id)) == []
+
+
+async def test_merged_work_keeps_the_movements_of_either_copy(mass: MusicAssistant) -> None:
+    """A merge keeps the movements of the kept work and fills them in from the other one."""
+    composer = await _add_artist(mass, "Composer")
+    works = [await _add_work(mass, f"Work {_token()}", [composer]) for _ in range(3)]
+    first, second, third = (int(x.item_id) for x in works)
+    for work_id, name in ((second, "Lento"), (third, "Largo")):
+        await mass.music.works.set_movements(work_id, [WorkMovement(number=1, name=name)])
+
+    await mass.music.works.merge_library_items(first, second)
+    await mass.music.works.merge_library_items(first, third)
+
+    assert [x.name for x in await mass.music.works.get_movements(first)] == ["Lento"]
 
 
 def test_work_mapping_compares_with_a_work_by_its_musicbrainz_id() -> None:
