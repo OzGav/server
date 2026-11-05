@@ -96,6 +96,14 @@ so that page starts as many places further down. The played state of episodes on
 stays as it was until the list is loaded whole again, and so does a removal hidden by an
 episode added further down the listing, which leaves the count unchanged.
 
+## Classical music
+
+Spotify gives no genre or credits for classical tracks, so these are read from the titles. An
+album gets the Classical genre when more than half of its titles look like "Symphony No. 5: I.
+Allegro". The title gives the work and the movement. The first artist of the track is taken as
+the composer, because Spotify lists most classical tracks that way. When MusicBrainz knows the
+work, its composer replaces one that does not match.
+
 ## Soloist specifics
 
 The heavy lifting (managed binary install with 90-day build expiry, WebSocket client,

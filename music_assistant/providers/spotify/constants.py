@@ -127,3 +127,7 @@ CACHE_KEY_LIKED_SONG_ORIGINALS = "liked_song_originals"
 
 # Item types requested from a playlist, so episodes come back as episode objects
 PLAYLIST_ITEM_TYPES = "track,episode"
+
+# Bump when the parsed form of a cached album or track changes, so that old cache rows are
+# fetched again
+PARSED_ITEM_CACHE_CHECKSUM = "classical_v10"
