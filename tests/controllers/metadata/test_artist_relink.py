@@ -387,7 +387,7 @@ async def test_refresh_takes_nothing_from_the_old_artists_page(library: MusicAss
         patch.object(library.music.artists, "match_providers", AsyncMock()),
         patch("music_assistant.controllers.music.controller.invalidate_listings", AsyncMock()),
     ):
-        library.metadata.update_metadata = AsyncMock()  # type: ignore[method-assign]
+        library.metadata.rebuild_metadata = AsyncMock()  # type: ignore[method-assign]
         await library.music.refresh_item(artist)
 
     stored = await library.music.artists.get_library_item(artist.item_id)
