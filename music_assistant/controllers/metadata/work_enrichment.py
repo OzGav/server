@@ -9,13 +9,20 @@ library's own artists, and are credited on its tracks without a composer too.
 
 Library works that turn out to be the same MusicBrainz work are merged into the one with
 the most tracks. A work gets linked to the library works MusicBrainz lists as its
-originals or arrangements.
+originals or arrangements, and a part of a larger work, such as an aria or a movement, to
+the work right above it, such as the act of an opera; a typed work below no typed level,
+such as a concerto of a set, only when the library has that work. A level the library
+lacks is added without tracks, named in the user's language, together with the levels above
+it up to the topmost typed one, or up to the top when none is typed.
+A work looked up for the first time, and a level added, takes in the library works
+MusicBrainz lists as its parts, such as the pieces of a set, and a part whose parent is
+further up its MusicBrainz hierarchy moves under the level right above it.
 
 A work looked up for the first time takes its MusicBrainz name, in the user's language, and
 lists the catalog numbers in its name first.
 A work refreshed by hand is looked up again as on its first lookup, taking MusicBrainz's
-current name, version, type, year, language, key, catalog numbers and arrangements; a work
-MusicBrainz merged into another takes the other's id.
+current name, version, type, year, language, key, catalog numbers, parent, parts and
+arrangements; a work MusicBrainz merged into another takes the other's id.
 """
 
 from __future__ import annotations
@@ -25,11 +32,16 @@ import re
 from time import time
 from typing import TYPE_CHECKING
 
-from music_assistant_models.enums import ExternalID
-from music_assistant_models.errors import InvalidDataError
+from music_assistant_models.enums import ExternalID, MediaType
+from music_assistant_models.errors import InvalidDataError, MediaNotFoundError
 from music_assistant_models.helpers import create_safe_string
-from music_assistant_models.media_items import Artist, UniqueList, Work
+from music_assistant_models.media_items import Artist, ItemMapping, UniqueList, Work
+from music_assistant_models.media_items.metadata import MediaItemMetadata
 
+from music_assistant.constants import (
+    DB_TABLE_EXTERNAL_ID_LOOKUP,
+    DB_TABLE_WORKS,
+)
 from music_assistant.helpers.compare import is_named_by
 from music_assistant.helpers.work_titles import parse_catalog_numbers
 from music_assistant.providers.musicbrainz.provider import MusicbrainzProvider
@@ -70,30 +82,64 @@ class WorkEnrichmentMixin:
 
         async def _follow_merged_id(self, item: Album | Artist | Work, mbid: str) -> None: ...
 
-    async def refresh_work(self, work: Work) -> Work:
+    async def refresh_work_tree(self, work: Work) -> Work:
         """
-        Look a library work up on MusicBrainz again, read fresh.
+        Look a library work and all the works of its tree up on MusicBrainz again, read fresh.
 
-        The work takes MusicBrainz's current data as on its first lookup.
+        The tree is the work's top work in the library and every library work under it. Each
+        takes MusicBrainz's current data as on its first lookup.
 
-        :param work: The library work.
-        :return: The work as it is in the library afterwards.
+        :param work: The library work, at any level of its tree.
+        :return: The work as it is in the library afterwards, or the work given when it left.
         """
         works = self.mass.music.works
-        reloaded = await self._link_work_to_musicbrainz(
-            await works.get_library_item(work.item_id), reload=True, force_refresh=True
-        )
-        return await works.get_library_item(reloaded.item_id)
+        top, seen = work, {work.item_id}
+        while top.parent_work and top.parent_work.item_id not in seen:
+            seen.add(top.parent_work.item_id)
+            top = await works.get_library_item(top.parent_work.item_id)
+        result: Work | None = None
+        # a part can move to another parent or leave its old parent empty, so the whole
+        # tree is read again to keep every level in step with MusicBrainz
+        pending, done = [int(top.item_id)], set[int]()
+        # the works of a tree share the works above them, so each is fetched once
+        fetched_works: dict[str, MusicBrainzWork | None] = {}
+        while pending:
+            if (work_id := pending.pop(0)) in done:
+                continue
+            done.add(work_id)
+            try:
+                reloaded = await self._link_work_to_musicbrainz(
+                    await works.get_library_item(work_id),
+                    reload=True,
+                    force_refresh=True,
+                    fetched_works=fetched_works,
+                )
+            except MediaNotFoundError:
+                # merged into another work or emptied earlier in the reload
+                continue
+            if str(work_id) == work.item_id:
+                result = reloaded
+            pending.extend(int(x.item_id) for x in reloaded.parts)
+        try:
+            return await works.get_library_item((result or work).item_id)
+        except MediaNotFoundError:
+            return work
 
     async def _link_work_to_musicbrainz(
-        self, work: Work, reload: bool = False, force_refresh: bool = False
+        self,
+        work: Work,
+        reload: bool = False,
+        force_refresh: bool = False,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> Work:
         """Look a library work up on MusicBrainz, as on its first lookup when reloaded."""
         if not (musicbrainz := self.musicbrainz):
             return work
         works = self.mass.music.works
         first_lookup = reload or not work.metadata.last_musicbrainz_lookup
-        hierarchy = await self._musicbrainz_work_hierarchy(musicbrainz, work, force_refresh)
+        hierarchy = await self._musicbrainz_work_hierarchy(
+            musicbrainz, work, force_refresh, fetched_works
+        )
         if not hierarchy:
             work.metadata.last_musicbrainz_lookup = int(time())
             await works.update_item_in_library(work.item_id, work)
@@ -109,18 +155,20 @@ class WorkEnrichmentMixin:
         mb_composers = _composer_relations(hierarchy)
         new_composers: list[Artist] = []
         if not work.composers or await self._has_other_composers(work, mb_composers):
-            new_composers = [
-                artist
-                for relation in mb_composers
-                if relation.artist and (artist := await self._get_library_composer(relation.artist))
-            ]
+            new_composers = await self._get_library_composers(mb_composers)
         if new_composers:
             await works.set_composers(int(work.item_id), new_composers)
             work.composers = UniqueList(new_composers)
-        await works.update_from_musicbrainz(work, replace=reload)
+        moved_from = await self._set_parent_work(musicbrainz, work, hierarchy, reload)
+        # a library update keeps the parent a work has, so a move is stored with the work
+        await works.update_from_musicbrainz(work, replace=reload, parent=moved_from is not None)
         if first_lookup:
             await self._take_musicbrainz_name(work, hierarchy, reload)
         await self._link_arrangements(int(work.item_id), hierarchy[0], replace=reload)
+        if moved_from:
+            await works.remove_if_empty(moved_from.item_id)
+        if first_lookup:
+            await self._adopt_parts(int(work.item_id), hierarchy)
         if not new_composers:
             await self._identify_sole_composer(musicbrainz, work, mb_composers, force_refresh)
         # read again, as the composers may have been merged above
@@ -149,41 +197,139 @@ class WorkEnrichmentMixin:
                 return False
         return not await self.mass.music.tracks.has_own_composer_credit(int(work.item_id))
 
+    async def _set_parent_work(
+        self,
+        musicbrainz: MusicbrainzProvider,
+        work: Work,
+        hierarchy: Sequence[MusicBrainzWork],
+        reload: bool,
+    ) -> Work | None:
+        """Give a work its parent as MusicBrainz has it, return the parent it moved away from."""
+        old_parent = (
+            await self.mass.music.works.get_library_item(work.parent_work.item_id)
+            if work.parent_work
+            else None
+        )
+        levels = await self._parent_levels(hierarchy)
+        # a level further up the work's own hierarchy gives way to the one right above it
+        if levels and (
+            not old_parent or reload or _gives_way_to_musicbrainz(old_parent, hierarchy)
+        ):
+            parent = await self._get_or_add_parent_work(musicbrainz, levels, work)
+            work.parent_work = ItemMapping.from_item(parent)
+            return old_parent if old_parent and old_parent.item_id != parent.item_id else None
+        if reload and old_parent:
+            work.parent_work = None
+            return old_parent
+        return None
+
     async def _musicbrainz_work_hierarchy(
-        self, musicbrainz: MusicbrainzProvider, work: Work, force_refresh: bool
+        self,
+        musicbrainz: MusicbrainzProvider,
+        work: Work,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> list[MusicBrainzWork]:
         """Return the MusicBrainz work a library work is and the works above it, or nothing."""
         if not work.mbid or not (
-            mb_work := await self._get_work_details(musicbrainz, work.mbid, force_refresh)
+            mb_work := await self._get_work_details(
+                musicbrainz, work.mbid, force_refresh, fetched_works
+            )
         ):
             return []
-        return await self._with_parent_works(musicbrainz, mb_work, force_refresh)
+        return await self._with_parent_works(musicbrainz, mb_work, force_refresh, fetched_works)
 
     async def _get_work_details(
-        self, musicbrainz: MusicbrainzProvider, work_id: str, force_refresh: bool
+        self,
+        musicbrainz: MusicbrainzProvider,
+        work_id: str,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> MusicBrainzWork | None:
-        """Get a MusicBrainz work with its relations, asking again when the refresh is forced."""
+        """Get a MusicBrainz work with its relations, from the works fetched so far if it is there."""
+        if fetched_works is not None and work_id in fetched_works:
+            return fetched_works[work_id]
         async with self.mass.cache.handle_refresh(force_refresh):
-            return await musicbrainz.get_work_details(work_id)
+            details = await musicbrainz.get_work_details(work_id)
+        if fetched_works is not None:
+            fetched_works[work_id] = details
+        return details
+
+    async def _parent_levels(self, hierarchy: Sequence[MusicBrainzWork]) -> list[MusicBrainzWork]:
+        """Return the levels above a work that are to be library works, the level right above first."""
+        # up to the topmost level with a type, or to the top when none has one
+        typed = [index for index, mb_work in enumerate(hierarchy) if mb_work.type]
+        end = typed[-1] + 1 if typed else len(hierarchy)
+        # the level above that, such as the set of a concerto, only when the library has it
+        if end < len(hierarchy) and await self.mass.music.works.get_library_item_by_external_id(
+            hierarchy[end].id, ExternalID.MB_WORK
+        ):
+            end += 1
+        return list(hierarchy[1:end])
+
+    async def _adopt_parts(
+        self,
+        work_id: int,
+        hierarchy: Sequence[MusicBrainzWork],
+        child_id: int | None = None,
+    ) -> None:
+        """Move the library works MusicBrainz lists as parts of a work under it, except the child."""
+        if not (part_ids := _part_ids(hierarchy[0])):
+            return
+        works = self.mass.music.works
+        rows = await self.mass.music.database.get_rows_from_query(
+            f"SELECT item_id FROM {DB_TABLE_WORKS} w WHERE item_id NOT IN :skip_ids "
+            f"AND EXISTS (SELECT 1 FROM {DB_TABLE_EXTERNAL_ID_LOOKUP} e "
+            "WHERE e.media_type = :media_type AND e.item_id = w.item_id "
+            "AND e.external_id_type = :id_type AND e.external_id IN :part_ids)",
+            {
+                "skip_ids": [x for x in (work_id, child_id) if x is not None],
+                "media_type": MediaType.WORK.value,
+                "id_type": ExternalID.MB_WORK.value,
+                "part_ids": sorted(part_ids),
+            },
+            limit=0,
+        )
+        for row in rows:
+            sibling = await works.get_library_item(row["item_id"])
+            if sibling.mbid in part_ids:
+                await works.set_parent_work(int(sibling.item_id), work_id)
+                if sibling.parent_work and int(sibling.parent_work.item_id) != work_id:
+                    await works.remove_if_empty(sibling.parent_work.item_id)
 
     async def _with_parent_works(
-        self, musicbrainz: MusicbrainzProvider, mb_work: MusicBrainzWork, force_refresh: bool
+        self,
+        musicbrainz: MusicbrainzProvider,
+        mb_work: MusicBrainzWork,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
     ) -> list[MusicBrainzWork]:
         """Return a MusicBrainz work followed by the works it is a part of, top-level last."""
         hierarchy = [mb_work]
         while (
             len(hierarchy) <= MAX_MUSICBRAINZ_WORK_DEPTH
-            and (parent := hierarchy[-1].parent_relation)
+            and (parent := await self._parent_to_follow(hierarchy[-1]))
             and parent.work
         ):
             if not (
                 parent_work := await self._get_work_details(
-                    musicbrainz, parent.work.id, force_refresh
+                    musicbrainz, parent.work.id, force_refresh, fetched_works
                 )
             ):
                 break
             hierarchy.append(parent_work)
         return hierarchy
+
+    async def _parent_to_follow(self, mb_work: MusicBrainzWork) -> MusicBrainzRelation | None:
+        """Return the relation to the work a MusicBrainz work is a part of, if any."""
+        relations = mb_work.parent_relations
+        if len(relations) < 2:
+            return mb_work.parent_relation
+        # the one the library has comes first, then the one that is not an edition or version
+        for relation in relations:
+            if await self._get_library_work_id(relation):
+                return relation
+        return next((x for x in relations if x.work and not x.work.disambiguation), relations[0])
 
     async def _merge_duplicate_works(self, work: Work, mbid: str) -> Work | None:
         """Merge the library works that are a given MusicBrainz work, return the survivor if any."""
@@ -193,6 +339,37 @@ class WorkEnrichmentMixin:
         ) is None:
             return None
         return await works.get_library_item(survivor_id)
+
+    async def _get_or_add_parent_work(
+        self, musicbrainz: MusicbrainzProvider, levels: Sequence[MusicBrainzWork], child: Work
+    ) -> Work:
+        """Return the library work of the first given level, adding the levels the library lacks."""
+        mb_work = levels[0]
+        works = self.mass.music.works
+        if holder := await works.get_library_item_by_external_id(mb_work.id, ExternalID.MB_WORK):
+            return holder
+        grandparent = (
+            await self._get_or_add_parent_work(musicbrainz, levels[1:], child)
+            if len(levels) > 1
+            else None
+        )
+        parent = Work(
+            item_id=mb_work.id,
+            provider="musicbrainz",
+            name=musicbrainz_work_name(mb_work, self.preferred_language),
+            provider_mappings=set(),
+            # filled in right here, so the link run need not look it up again
+            metadata=MediaItemMetadata(last_musicbrainz_lookup=int(time())),
+            composers=UniqueList(
+                await self._get_library_composers(mb_work.composer_relations) or child.composers
+            ),
+            parent_work=ItemMapping.from_item(grandparent) if grandparent else None,
+        )
+        _fill_work_from_musicbrainz(parent, levels)
+        added = await works.create_library_item(parent)
+        await self._link_arrangements(int(added.item_id), mb_work)
+        await self._adopt_parts(int(added.item_id), levels, int(child.item_id))
+        return added
 
     async def _link_arrangements(
         self, work_id: int, mb_work: MusicBrainzWork, replace: bool = False
@@ -229,6 +406,16 @@ class WorkEnrichmentMixin:
         if named == work.name and keeps_numbers and not reload:
             return
         await self.mass.music.works.rename_library_work(int(work.item_id), named, numbers)
+
+    async def _get_library_composers(
+        self, mb_composers: Sequence[MusicBrainzRelation]
+    ) -> list[Artist]:
+        """Return the library artists of MusicBrainz composers, leaving out those it lacks."""
+        return [
+            artist
+            for relation in mb_composers
+            if relation.artist and (artist := await self._get_library_composer(relation.artist))
+        ]
 
     async def _get_library_composer(self, mb_artist: MusicBrainzArtist) -> Artist | None:
         """Return the library artist of a MusicBrainz composer, None when the library has none."""
@@ -301,6 +488,12 @@ def _fill_work_from_musicbrainz(
         )
 
 
+def _gives_way_to_musicbrainz(parent: Work, hierarchy: Sequence[MusicBrainzWork]) -> bool:
+    """Return whether a work's parent is to make way for the parent MusicBrainz names."""
+    # a level further up the work's own hierarchy gives way to the levels below it
+    return parent.mbid in {x.id for x in hierarchy[2:]}
+
+
 def _catalog_numbers(mb_work: MusicBrainzWork, name: str) -> list[str]:
     """Return the catalog numbers of a MusicBrainz work, those in the given name of it first."""
     named = {create_safe_string(x, True, True) for x in parse_catalog_numbers(name)}
@@ -324,6 +517,11 @@ def _named_catalog_numbers(name: str, above: Sequence[MusicBrainzWork]) -> list[
         # the start of a range, as in "HWV 348-350", numbers no single work
         and not re.search(rf"{re.escape(x)}\s*[-\u2010\u2013]\s*\d", name)
     ]
+
+
+def _part_ids(mb_work: MusicBrainzWork) -> set[str]:
+    """Return the MusicBrainz ids of the works MusicBrainz lists as parts of a work."""
+    return {x.work.id for x in mb_work.part_relations if x.work}
 
 
 def _composer_relations(hierarchy: Sequence[MusicBrainzWork]) -> list[MusicBrainzRelation]:
