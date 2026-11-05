@@ -145,7 +145,7 @@ def role_credits(
             result[(ArtistRole.SOLOIST, f"{voice.group(1) or ''} vocals".lower().lstrip())] = None
         elif role.lower() in _INSTRUMENTS:
             result[(ArtistRole.SOLOIST, role.lower())] = None
-        elif _is_main_artist_role(role):
+        elif is_main_artist_role(role):
             performs = True
         elif credit_role := _ROLE_WORDS.get(word):
             result[(credit_role, None)] = None
@@ -177,13 +177,18 @@ def track_role_credits(
     """
     # services also name a composer who does not perform as main artist, such as Vivaldi
     performing_roles = {
-        key: [x for x in roles if not _is_main_artist_role(x)] if _composed(roles) else roles
+        key: [x for x in roles if not is_main_artist_role(x)] if _composed(roles) else roles
         for key, roles in roles_by_artist.items()
     }
     result = _artist_credits(performing_roles, main_artist_keys, credited_artist)
     if any(x.role in PERFORMING_ROLES for x in result):
         return result
     return _artist_credits(roles_by_artist, main_artist_keys, credited_artist)
+
+
+def is_main_artist_role(role: str) -> bool:
+    """Return whether a role marks a performer without naming how it performs."""
+    return role == NO_ROLE or _ROLE_WORDS.get(role_word(role)) == ArtistRole.MAIN_ARTIST
 
 
 def is_performing_role(role: str) -> bool:
@@ -208,11 +213,6 @@ def role_word(role: str) -> str:
 def _composed(roles: list[str]) -> bool:
     """Return whether the roles of an artist name it as composer."""
     return any(role_word(x) == "composer" for x in roles)
-
-
-def _is_main_artist_role(role: str) -> bool:
-    """Return whether a role marks a performer without naming how it performs."""
-    return role == NO_ROLE or _ROLE_WORDS.get(role_word(role)) == ArtistRole.MAIN_ARTIST
 
 
 def _artist_credits(
