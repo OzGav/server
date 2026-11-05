@@ -78,7 +78,7 @@ from .constants import (
     REFRESH_INTERVAL,
     REFRESH_RETRY_INTERVAL,
 )
-from .helpers import fill_artist_from_musicbrainz
+from .helpers import fill_artist_from_musicbrainz, is_latin, musicbrainz_name, plain_hyphens
 
 if TYPE_CHECKING:
     import logging
@@ -1031,6 +1031,9 @@ class MetadataEnrichmentMixin:
         Fill an artist in from MusicBrainz and link it to the music providers MusicBrainz knows.
 
         The artist takes its Discogs id, type and life dates, and a classical composer its period.
+        A classical composer, or a classical artist named in another script, takes the name and
+        sort name MusicBrainz gives it in Latin script. Otherwise a classical artist takes the
+        sort name MusicBrainz gives it.
 
         :param artist: The library artist to link.
         :param follow_merged: Give an artist MusicBrainz merged into another the other's id; not
@@ -1064,6 +1067,15 @@ class MetadataEnrichmentMixin:
                 # a period from the tags or genres is kept
                 if not artist.metadata.period and (period := await self._composer_period(artist)):
                     artist.metadata.period = period
+                # only a sort name made from the artist's name gives way to this one, which
+                # is in Latin script like the name
+                if (
+                    artist.is_classical
+                    and not await self._name_after_musicbrainz(artist, details)
+                    and details.sort_name
+                    and is_latin(details.sort_name)
+                ):
+                    artist.sort_name = plain_hyphens(details.sort_name)
                 if self.link_providers_via_musicbrainz:
                     await self.mass.music.artists.link_musicbrainz_mappings(artist, urls)
             except _TEMPORARY_ERRORS as err:
@@ -1632,6 +1644,22 @@ class MetadataEnrichmentMixin:
         if not (period := life_span_period(artist)):
             return None
         return period if await self._is_classical_composer(int(artist.item_id)) else None
+
+    async def _name_after_musicbrainz(self, artist: Artist, details: MusicBrainzArtist) -> bool:
+        """Give a library artist its MusicBrainz name in Latin script, return whether it has it."""
+        mb_name = musicbrainz_name(details, self.preferred_language)
+        if not mb_name:
+            return False
+        if (artist.name, artist.sort_name) == mb_name:
+            return True
+        # only a composer takes the name over one already in Latin script
+        if is_latin(artist.name) and not await self._is_classical_composer(int(artist.item_id)):
+            return False
+        if artist.name != mb_name[0]:
+            self.logger.debug('Renaming "%s" to "%s"', artist.name, mb_name[0])
+        await self.mass.music.artists.set_library_artist_name(int(artist.item_id), *mb_name)
+        artist.name, artist.sort_name = mb_name
+        return True
 
     async def _is_classical_composer(self, artist_id: int) -> bool:
         """Return whether a library artist is a classical artist credited as composer."""
