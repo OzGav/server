@@ -119,6 +119,7 @@ from music_assistant.helpers.util import (
     TaskManager,
     detect_charset,
     is_disc_dir,
+    is_placeholder_artist,
     parse_title_and_version,
     try_parse_int,
 )
@@ -199,7 +200,6 @@ from .helpers import (
     is_image_file,
     is_later_chapter_file,
     is_metadata_file,
-    is_placeholder_artist,
     natural_sort_key,
     open_real_path,
     parse_track_work,
