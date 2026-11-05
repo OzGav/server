@@ -81,6 +81,7 @@ from music_assistant.constants import (
     PROVIDERS_WITH_SHAREABLE_URLS,
 )
 from music_assistant.controllers.music.bookmarks import BookmarksController
+from music_assistant.controllers.music.classification import ClassicalClassifier
 from music_assistant.controllers.music.constants import (
     BROWSE_CACHE_EXPIRATION,
     CACHE_CATEGORY_SEARCH_RESULTS,
@@ -445,6 +446,9 @@ class MusicController(MusicDatabaseSetupMixin, CoreController):
         self.recency = RecencyEngine(self.mass)
         self.favorites = FavoritesStore(self.mass)
         self.bookmarks = BookmarksController(self.mass)
+        self.classification = ClassicalClassifier(self.mass)
+        # whether a library upgraded from before classical support still awaits its flags
+        self._classify_library = False
         self._database: DatabaseConnection | None = None
         self._sync_lock = asyncio.Lock()
         # a sync ran that MUSIC_SYNC_COMPLETED has not announced yet
@@ -538,6 +542,9 @@ class MusicController(MusicDatabaseSetupMixin, CoreController):
         self._register_track_reconciliation_task()
         self._register_unavailable_mapping_check_task()
         self.genres.register_scheduled_scan_task()
+        if self._classify_library:
+            self._classify_library = False
+            self.mass.create_task(self.classification.update_all())
 
     async def close(self) -> None:
         """Cleanup on exit."""
@@ -2002,11 +2009,26 @@ class MusicController(MusicDatabaseSetupMixin, CoreController):
         # of the library sync (which only triggers on a (scheduled) full sync run)
         if full_item.media_type == MediaType.ALBUM:
             self._import_album_tracks_if_enabled(cast("Album", library_item))
+        media_type, item_id = library_item.media_type, library_item.item_id
+        unlinked = not isinstance(
+            library_item, Artist
+        ) and not await self.genres.has_genre_mappings(media_type, item_id)
+        if unlinked and library_item.metadata.genres:
+            # its own genres can make the item classical, which the metadata scan reads
+            await self.genres.sync_media_item_genres(
+                media_type, item_id, set(library_item.metadata.genres)
+            )
+            library_item = await ctrl.get_library_item(item_id)
         # perform full metadata scan
         await self.mass.metadata.update_metadata(library_item, overwrite_existing)
         if isinstance(library_item, Artist):
             library_item = await self.artists.get_merged_library_item(library_item)
-        await self._link_genres_if_unmapped(library_item)
+            await self._link_genres_if_unmapped(library_item)
+        elif unlinked and library_item.metadata.genres:
+            # with the genres the scan added
+            await self.genres.sync_media_item_genres(
+                media_type, item_id, set(library_item.metadata.genres)
+            )
         return library_item
 
     @api_command("music/refresh_item", required_scope=Scope.LIBRARY_WRITE)
