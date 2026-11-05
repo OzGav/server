@@ -636,6 +636,11 @@ _TITLE_WITH_CREDIT_PATTERNS = (
     _TITLE_HYPHEN_WITH_CREDIT_PATTERN,
 )
 
+# names credited where no artist is known, written without spaces or dots; labels write "D.R."
+# (droits réservés, rights reserved) where they name no artist
+_RIGHTS_RESERVED_NAMES = frozenset({"dr", "droitsreserves", "droitsréservés"})
+_UNKNOWN_ARTIST_NAMES = frozenset({"anonymous", "anon", "traditional", "trad"})
+
 # Keywords for aggressive search cleaning (includes featuring).
 _VERSION_PATTERN = "|".join(re.escape(v) for v in VERSION_PARTS)
 _FEAT_PATTERN = r"feat(?:uring)?|ft"
@@ -733,6 +738,28 @@ def normalize_unicode(value: str | None) -> str | None:
     if value is None:
         return None
     return unicodedata.normalize("NFC", value)
+
+
+def is_placeholder_artist(name: str) -> bool:
+    """
+    Return whether a credited name is a placeholder rather than an artist.
+
+    :param name: The credited name, such as "[anonymous]", "Traditional" or "D.R.".
+    """
+    name = name.strip()
+    # MusicBrainz names its special purpose artists in square brackets, like [traditional]
+    if name.startswith("[") and name.endswith("]"):
+        return True
+    return is_rights_reserved(name) or _placeholder_key(name) in _UNKNOWN_ARTIST_NAMES
+
+
+def is_rights_reserved(name: str) -> bool:
+    """
+    Return whether a credited name only says that rights are reserved.
+
+    :param name: The credited name, such as "D.R." or "Droits réservés".
+    """
+    return _placeholder_key(name) in _RIGHTS_RESERVED_NAMES
 
 
 @functools.lru_cache(maxsize=2048)
@@ -2476,6 +2503,11 @@ def guard_single_request[SelfT: _SupportsMass, **P, R](
         return await join_task(task)
 
     return wrapper
+
+
+def _placeholder_key(name: str) -> str:
+    """Return a credited name without spaces, dots and case, to look up a placeholder by."""
+    return re.sub(r"[\s.]", "", name).casefold()
 
 
 def _canonical_key_part(value: Any) -> Any:
