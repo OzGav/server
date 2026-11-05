@@ -56,6 +56,7 @@ from music_assistant.controllers.player_queues.autoplay import (
 )
 from music_assistant.controllers.player_queues.base import _PlayerQueuesBase
 from music_assistant.controllers.player_queues.constants import (
+    CONF_DEFAULT_ENQUEUE_OPTION_ALBUM,
     CONF_DEFAULT_ENQUEUE_OPTION_LIVE_SOURCES,
     MANAGED_POOL_MAX,
     ORDERED_MEDIA_TYPES,
@@ -1467,10 +1468,12 @@ class QueueLoaderMixin(_PlayerQueuesBase):
         :param media_type: The media type of the (first) requested item.
         """
         # Radio uses the "live_sources" enqueue default — a live infinite
-        # stream where REPLACE is almost always the right semantic. Other
-        # media types use their per-type config key.
+        # stream where REPLACE is almost always the right semantic. A work
+        # plays as an album does. Other media types use their per-type config key.
         if media_type == MediaType.RADIO:
             config_key = CONF_DEFAULT_ENQUEUE_OPTION_LIVE_SOURCES
+        elif media_type == MediaType.WORK:
+            config_key = CONF_DEFAULT_ENQUEUE_OPTION_ALBUM
         else:
             config_key = f"default_enqueue_option_{media_type.value}"
         return QueueOption(self.get_config_value(config_key, return_type=str))
