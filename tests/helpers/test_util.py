@@ -33,6 +33,7 @@ from music_assistant.helpers.util import (
     guard_single_request,
     import_module_in_thread,
     install_package,
+    is_placeholder_artist,
     is_port_in_use,
     join_task,
     load_provider_module,
@@ -1314,3 +1315,24 @@ async def test_collect_cooperatively_lets_other_tasks_run_between_items() -> Non
     finally:
         busy_task.cancel()
     assert all(later > earlier for earlier, later in pairwise(turns_per_item)), turns_per_item
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("[traditional]", True),
+        ("D.R", True),
+        (" d. r. ", True),
+        ("Droits réservés", True),
+        ("Anonymous", True),
+        ("Anon.", True),
+        ("Traditional", True),
+        ("Trad.", True),
+        # a real name is no placeholder, even when it starts like one
+        ("Dr. Dre", False),
+        ("Andrew", False),
+    ],
+)
+def test_placeholder_names_are_no_artists(name: str, expected: bool) -> None:
+    """MusicBrainz placeholders and the names credited for an unknown artist name no artist."""
+    assert is_placeholder_artist(name) is expected
