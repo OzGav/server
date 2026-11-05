@@ -88,6 +88,10 @@ async def _genre_by_name(genres: GenreController, name: str) -> Genre:
     return next(g for g in await genres.library_items(limit=0, hide_empty=False) if g.name == name)
 
 
+async def _is_classical(mass: MusicAssistant, album_id: int) -> bool:
+    return (await mass.music.albums.get_library_item(album_id)).is_classical
+
+
 async def test_curated_folds_a_rap_tag_into_hip_hop(genres: GenreController) -> None:
     """With the setting off, the catalog alias sends a Rap tag to Hip-Hop."""
     found = await genres._find_genres_for_alias(RAP_TAG, None)
@@ -394,3 +398,86 @@ async def test_a_podcast_tag_becomes_a_genre_of_the_podcast_taxonomy(
 
     mapped = await genres.get_genres_for_media_item(MediaType.PODCAST, podcast.item_id)
     assert [(g.name, g.content_type) for g in mapped] == [(tag, MediaType.PODCAST)]
+
+
+async def test_as_tagged_keeps_music_classical(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """Albums tagged with a classical genre name are classical whichever way the setting is."""
+    classical_ids = [
+        await _tagged_album(mass, tag, [tag]) for tag in ("Classical", "Baroque", "Klassik")
+    ]
+    rock_id = await _tagged_album(mass, "Rock", ["Rock"])
+
+    for as_is in (True, False):
+        await _set_as_is(mass, as_is)
+        await genres._scan_genre_mappings()
+
+        assert [await _is_classical(mass, album_id) for album_id in classical_ids] == [True] * 3
+        assert not await _is_classical(mass, rock_id)
+
+
+async def test_as_tagged_adding_to_classical_makes_an_album_classical(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """An album added to the Classical genre by hand is classical until it is removed again."""
+    await _tagged_album(mass, "Tagged", ["Classical"])
+    album_id = await _tagged_album(mass, "Manual", [])
+    await _set_as_is(mass, True)
+    await genres._scan_genre_mappings()
+    classical = await _genre_by_name(genres, "Classical")
+
+    await genres.add_media_mapping(classical.item_id, MediaType.ALBUM, album_id)
+    added = await _is_classical(mass, album_id)
+    await genres.remove_media_mapping(classical.item_id, MediaType.ALBUM, album_id)
+
+    assert added
+    assert not await _is_classical(mass, album_id)
+
+
+async def test_as_tagged_an_excluded_genre_is_not_classical(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """A classical genre the user excluded makes nothing classical."""
+    album_id = await _tagged_album(mass, "Tagged", ["Baroque"])
+    await _set_as_is(mass, True)
+    await genres._scan_genre_mappings()
+    baroque = await _genre_by_name(genres, "Baroque")
+
+    await genres.remove_item_from_library(baroque.item_id)
+
+    assert not await _is_classical(mass, album_id)
+
+
+async def test_with_the_catalog_a_genre_of_your_own_is_not_classical(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """With the setting off only the curated genre is classical, whatever other genres are called."""
+    opera = await genres.add_item_to_library(_make_genre("Opera"))
+    album_id = await _tagged_album(mass, "Manual", [])
+
+    await genres.add_media_mapping(opera.item_id, MediaType.ALBUM, album_id)
+
+    assert not await _is_classical(mass, album_id)
+
+
+async def test_a_switch_while_classical_music_is_marked_is_not_lost(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """A switch at the very end of a scan makes the scan go around once more."""
+    album_id = await _tagged_album(mass, "Tagged", [RAP_TAG])
+    real_update_all = mass.music.classification.update_all
+    switched = False
+
+    async def update_all_and_switch() -> None:
+        nonlocal switched
+        await real_update_all()
+        if not switched:
+            switched = True
+            await _set_as_is(mass, True)
+
+    with patch.object(mass.music.classification, "update_all", update_all_and_switch):
+        await genres._scan_genre_mappings()
+
+    assert not genres._rebuild_pending
+    assert await _genre_names(genres, album_id) == {RAP_TAG}

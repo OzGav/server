@@ -3748,6 +3748,13 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
                 continue
             db_row_dict[key] = json_loads(raw_value)
 
+        # a track keeps its classical tag in a column of its own
+        if "classical_tag" in db_row_dict:
+            db_row_dict["metadata"] = {
+                **(db_row_dict.get("metadata") or {}),
+                "classical_tag": bool(db_row_dict.pop("classical_tag")),
+            }
+
         for credit in db_row_dict.get("credits") or ():
             credit["instrument_label"] = instrument_label(
                 credit["instrument"], credit["artist"]["name"]
@@ -4695,6 +4702,7 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
             )
             await self._drop_library_item_relations(source_id)
             await MediaControllerBase.remove_item_from_library(self, source_id, recursive=False)
+            await self.mass.music.classification.update_item(self.media_type, target_id)
             merged_item = await self.get_library_item(target_id)
         finally:
             SUPPRESS_MEDIA_ITEM_UPDATES.reset(token)
