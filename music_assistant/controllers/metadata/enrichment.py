@@ -9,11 +9,13 @@ into library items (artists, albums, tracks, playlists, audiobooks and podcasts)
 from __future__ import annotations
 
 import asyncio
+import logging
 from contextlib import suppress
 from dataclasses import replace
 from operator import itemgetter
 from time import time
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from urllib.parse import urlencode
 
 import aiohttp
 from music_assistant_models.enums import (
@@ -58,14 +60,20 @@ from music_assistant.controllers.music.helpers import (
     provider_mappings_from_urls,
 )
 from music_assistant.controllers.webserver.helpers.auth_middleware import get_current_user
-from music_assistant.helpers.compare import compare_strings, is_explicit_album
+from music_assistant.helpers.compare import (
+    compare_album_name,
+    compare_strings,
+    is_explicit_album,
+)
 from music_assistant.helpers.external_ids import (
     is_valid_barcode,
     is_valid_isrc,
     normalize_external_ids,
 )
+from music_assistant.helpers.logging import log_once
 from music_assistant.helpers.provider_access import visible_music_sources
 from music_assistant.models.music_provider import MusicProvider
+from music_assistant.providers.musicbrainz.constants import HARMONY_RELEASE_URL, MUSICBRAINZ_WEB_URL
 from music_assistant.providers.musicbrainz.provider import (
     MusicbrainzProvider,
     is_clean_release,
@@ -81,8 +89,7 @@ from .constants import (
 from .helpers import fill_artist_from_musicbrainz, is_latin, musicbrainz_name, plain_hyphens
 
 if TYPE_CHECKING:
-    import logging
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Hashable, Iterable, Sequence
 
     from music_assistant_models.config_entries import CoreConfig
     from music_assistant_models.enums import Period
@@ -159,8 +166,8 @@ class MetadataEnrichmentMixin:
     """
     Rich metadata enrichment functionality for the MetaDataController.
 
-    Expects to be mixed with a class providing ``mass``, ``logger``, ``config``
-    and the ``providers``, ``preferred_language``, ``language_changed`` and
+    Expects to be mixed with a class providing ``mass``, ``logger``, ``config``,
+    ``_logged_hints`` and the ``providers``, ``preferred_language``, ``language_changed`` and
     ``link_providers_via_musicbrainz`` properties.
     """
 
@@ -168,6 +175,7 @@ class MetadataEnrichmentMixin:
         mass: MusicAssistant
         logger: logging.Logger
         config: CoreConfig
+        _logged_hints: set[Hashable]
 
         @property
         def preferred_language(self) -> str: ...  # noqa: D102
@@ -282,9 +290,9 @@ class MetadataEnrichmentMixin:
         return await self.mass.music.albums.get_library_item(album.item_id)
 
     async def _update_artist_metadata(  # noqa: PLR0915
-        self, artist: Artist, force_refresh: bool = False
+        self, artist: Artist, force_refresh: bool = False, rebuild: bool = False
     ) -> None:
-        """Get/update rich metadata for an artist."""
+        """Get/update rich metadata for an artist; a rebuild replaces its life dates and period."""
         # collect metadata from all (online) music + metadata providers
         # NOTE: we only do/allow this every REFRESH_INTERVAL
         language_outdated = self._description_language_outdated(artist.metadata)
@@ -360,7 +368,7 @@ class MetadataEnrichmentMixin:
         if not retry_soon:
             own_mbid = artist.mbid
             retry_soon = await self._link_artist_to_musicbrainz(
-                artist, follow_merged=reliable, force_refresh=force_refresh
+                artist, rebuild, follow_merged=reliable, force_refresh=force_refresh
             )
             if own_mbid and artist.mbid != own_mbid:
                 # the id an artist merged on MusicBrainz led to is as reliable as the old one
@@ -436,6 +444,9 @@ class MetadataEnrichmentMixin:
         # a period from the tags or genres is kept
         if not artist.metadata.period and (period := await self._composer_period(artist)):
             artist.metadata.period = period
+        if rebuild and artist.metadata.period:
+            # a library update keeps a stored period, so a rebuilt one is written explicitly
+            replacements["period"] = artist.metadata.period
         if replacements or local_images:
             await self.mass.music.artists.replace_metadata(
                 artist.item_id, replacements, local_images
@@ -1025,7 +1036,11 @@ class MetadataEnrichmentMixin:
         await self.mass.music.podcasts.update_item_in_library(podcast.item_id, podcast)
 
     async def _link_artist_to_musicbrainz(
-        self, artist: Artist, follow_merged: bool = True, force_refresh: bool = False
+        self,
+        artist: Artist,
+        replace: bool = False,
+        follow_merged: bool = True,
+        force_refresh: bool = False,
     ) -> bool:
         """
         Fill an artist in from MusicBrainz and link it to the music providers MusicBrainz knows.
@@ -1036,6 +1051,8 @@ class MetadataEnrichmentMixin:
         sort name MusicBrainz gives it.
 
         :param artist: The library artist to link.
+        :param replace: Replace the stored life dates by MusicBrainz's, and the period by the
+            one of those dates.
         :param follow_merged: Give an artist MusicBrainz merged into another the other's id; not
             for an id only a name search found, which may belong to a namesake.
         :param force_refresh: Whether to ask MusicBrainz again rather than read a cached answer.
@@ -1063,9 +1080,11 @@ class MetadataEnrichmentMixin:
                     discogs := discogs_external_id(urls, MediaType.ARTIST)
                 ):
                     artist.add_external_id(*discogs)
-                fill_artist_from_musicbrainz(artist, details)
-                # a period from the tags or genres is kept
-                if not artist.metadata.period and (period := await self._composer_period(artist)):
+                fill_artist_from_musicbrainz(artist, details, replace)
+                # a period from the tags or genres is kept, unless replaced
+                if (replace or not artist.metadata.period) and (
+                    period := await self._composer_period(artist)
+                ):
                     artist.metadata.period = period
                 # only a sort name made from the artist's name gives way to this one, which
                 # is in Latin script like the name
@@ -1114,13 +1133,21 @@ class MetadataEnrichmentMixin:
             db_tracks = await self.mass.music.albums.get_library_album_tracks(album.item_id)
             explicit = is_explicit_album(album, db_tracks)
             edition: MusicBrainzBarcodeRelease | None = None
+            mismatches: list[tuple[str, MusicBrainzRelease]] = []
+            ambiguous_links: list[tuple[str, list[str]]] = []
             async with musicbrainz.aggregate_answer(
                 MediaType.ALBUM, musicbrainz.aggregate_evidence(album)
             ):
                 # a forced refresh asks MusicBrainz again, rather than reading a cached result
                 async with self.mass.cache.handle_refresh(force_refresh):
                     release = await musicbrainz.resolve_release(
-                        album, library_track_count=len(db_tracks) or None, explicit=explicit
+                        album,
+                        library_track_count=len(db_tracks) or None,
+                        on_barcode_mismatch=lambda barcode, found: mismatches.append(
+                            (barcode, found)
+                        ),
+                        explicit=explicit,
+                        on_ambiguous_link=lambda url, mbids: ambiguous_links.append((url, mbids)),
                     )
                     if release is not None and db_tracks:
                         edition = await musicbrainz.digital_edition(
@@ -1133,7 +1160,11 @@ class MetadataEnrichmentMixin:
                 ):
                     await self._follow_merged_release(musicbrainz, album, release.id, force_refresh)
             if release is None:
-                self.logger.debug("Album %s was not found on MusicBrainz", album.name)
+                self._log_album_not_found(
+                    album,
+                    mismatches[0] if mismatches else None,
+                    ambiguous_links[0] if ambiguous_links else None,
+                )
             else:
                 urls = relation_urls(release.relations)
                 _fill_album_from_release(album, release, urls)
@@ -1168,12 +1199,108 @@ class MetadataEnrichmentMixin:
         album.metadata.last_musicbrainz_lookup = int(time())
         return False
 
-    async def _link_track_to_musicbrainz(self, track: Track, force_refresh: bool = False) -> bool:
+    def _log_album_not_found(
+        self,
+        album: Album,
+        barcode_release: tuple[str, MusicBrainzRelease] | None = None,
+        ambiguous_link: tuple[str, list[str]] | None = None,
+    ) -> None:
+        """Log why MusicBrainz did not identify an album, with how to fix it if that can be told."""
+        # the releases to merge are logged whatever the kind of album
+        if ambiguous_link and any(x.in_library for x in album.provider_mappings):
+            url, release_ids = ambiguous_link
+            log_once(
+                self.logger,
+                self._logged_hints,
+                ("album", album.uri),
+                logging.INFO,
+                'Album "%s" is not identified, because %s is linked to more than one MusicBrainz '
+                "release; merge them if they are the same release, else remove the link from the "
+                "ones that are not this album: %s",
+                album.name,
+                url,
+                ", ".join(f"{MUSICBRAINZ_WEB_URL}/release/{x}" for x in release_ids),
+            )
+            return
+        # not for an album only stored for a track of it
+        hinted = album.is_classical and any(x.in_library for x in album.provider_mappings)
+        if hinted and barcode_release:
+            listed_barcode, release = barcode_release
+            # the album's own streaming link on the release identifies it whatever its title
+            urls = MusicbrainzProvider.reverse_lookup_urls(album)
+            message = (
+                'Album "%s" (barcode %s) is on MusicBrainz as release "%s", but its %s differs, '
+                "so it is not used; "
+            )
+            args: list[Any] = [
+                album.name,
+                listed_barcode,
+                release.title,
+                "first artist" if compare_album_name(release.title, album.name) else "title",
+            ]
+            if urls:
+                message += "if it is this album, add %s to the release, else "
+                args.append(urls[0])
+            message += "correct the release or the album's tags: %s/release/%s"
+            args += [MUSICBRAINZ_WEB_URL, release.id]
+            log_once(
+                self.logger, self._logged_hints, ("album", album.uri), logging.INFO, message, *args
+            )
+            return
+        # a release group id means MusicBrainz has the album, only no single edition matched
+        if not album.get_external_id(ExternalID.MB_RELEASEGROUP) and hinted:
+            barcode = min(
+                (
+                    value
+                    for id_type, value in album.external_ids
+                    if id_type == ExternalID.BARCODE and is_valid_barcode(value)
+                ),
+                default=None,
+            )
+            if barcode:
+                log_once(
+                    self.logger,
+                    self._logged_hints,
+                    ("album", album.uri),
+                    logging.INFO,
+                    'Album "%s" (barcode %s) is not on MusicBrainz, '
+                    "add it for example with Harmony: %s?%s",
+                    album.name,
+                    barcode,
+                    HARMONY_RELEASE_URL,
+                    urlencode({"gtin": barcode}),
+                )
+                return
+            if urls := MusicbrainzProvider.reverse_lookup_urls(album):
+                log_once(
+                    self.logger,
+                    self._logged_hints,
+                    ("album", album.uri),
+                    logging.INFO,
+                    'Album "%s" is not on MusicBrainz, add it for example with Harmony: %s?%s',
+                    album.name,
+                    HARMONY_RELEASE_URL,
+                    urlencode({"url": urls[0]}),
+                )
+                return
+        log_once(
+            self.logger,
+            self._logged_hints,
+            ("album", album.uri),
+            logging.DEBUG,
+            "Album %s was not found on MusicBrainz",
+            album.name,
+        )
+
+    async def _link_track_to_musicbrainz(
+        self, track: Track, force_refresh: bool = False, by_name: bool = True
+    ) -> bool:
         """
         Identify a track on MusicBrainz, fill in its recording id and ISRCs and link it.
 
         :param track: The library track to link.
         :param force_refresh: Whether to ask MusicBrainz again rather than read a cached answer.
+        :param by_name: Whether to search by name when nothing else finds the track.
         :return: Whether the lookup failed temporarily, which makes the item due for a refresh
             again soon.
         """
@@ -1188,11 +1315,12 @@ class MetadataEnrichmentMixin:
                 return False
             # a forced refresh asks MusicBrainz again, rather than reading a cached result
             async with self.mass.cache.handle_refresh(force_refresh):
-                recording = await musicbrainz.resolve_recording(track)
-            if recording is None:
+                resolved = await musicbrainz.resolve_recording(track, by_name=by_name)
+            if resolved is None:
                 self.logger.debug("Track %s was not found on MusicBrainz", track.name)
             else:
-                fill_track_from_recording(track, recording)
+                recording, source = resolved
+                fill_track_from_recording(track, recording, source)
                 await self.mass.music.tracks.merge_recording_duplicates(track)
                 if self.link_providers_via_musicbrainz:
                     await self.mass.music.tracks.link_musicbrainz_mappings(

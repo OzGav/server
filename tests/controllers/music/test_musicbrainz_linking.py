@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
-from music_assistant_models.enums import ExternalID
+from music_assistant_models.enums import ExternalID, RecordingSource
 from music_assistant_models.errors import (
     MediaNotFoundError,
     RateLimited,
@@ -534,6 +534,8 @@ def _album_harness(
     ctrl.mass = Mock()
     ctrl.mass.music.database.deferred_commit = MagicMock()
     ctrl.mass.music.tracks.update_item_in_library = AsyncMock()
+    ctrl.mass.music.tracks.set_external_ids = AsyncMock()
+    ctrl.mass.music.tracks.replace_metadata = AsyncMock()
     ctrl.mass.music.tracks.merge_recording_duplicates = AsyncMock(return_value=set())
     ctrl.mass.music.tracks.add_unclaimed_provider_mappings = AsyncMock()
 
@@ -661,6 +663,40 @@ async def test_release_tracks_keep_an_existing_recording_id() -> None:
     (updated,) = harness.updated_tracks()
     assert updated.mbid == OTHER_RECORDING_ID
     assert (ExternalID.ISRC, "GBSTK0700001") in updated.external_ids
+
+
+@pytest.mark.parametrize("source", [RecordingSource.RELEASE, RecordingSource.ISRC])
+async def test_release_tracks_replace_a_recording_only_a_release_gave(
+    source: RecordingSource,
+) -> None:
+    """
+    A recording id another release gave yields to this release's, one found otherwise stays.
+
+    The recording year goes with the id it was read from, and the new recording is due a read.
+    """
+    db_tracks = [_library_track("t1", 1, mbid=OTHER_RECORDING_ID)]
+    db_tracks[0].is_classical = True
+    db_tracks[0].metadata.recording_source = source
+    db_tracks[0].metadata.recording_year = 1962
+    db_tracks[0].metadata.last_musicbrainz_recording_lookup = 1
+    release = _release([_recording(RECORDING_ID, "Track 1", 237000)])
+    with _album_harness() as harness:
+        await harness.ctrl.link_album_tracks(_library_album(), db_tracks, release)
+
+    (updated,) = harness.updated_tracks()
+    if source == RecordingSource.RELEASE:
+        assert updated.mbid == RECORDING_ID
+        harness.tracks.set_external_ids.assert_awaited_once_with(
+            "t1", {(ExternalID.MB_RECORDING, RECORDING_ID)}
+        )
+        unread = {"recording_year": None, "last_musicbrainz_recording_lookup": None}
+        harness.tracks.replace_metadata.assert_awaited_once_with("t1", unread)
+        assert updated.metadata.recording_year is None
+        assert updated.metadata.last_musicbrainz_recording_lookup is None
+    else:
+        assert updated.mbid == OTHER_RECORDING_ID
+        harness.tracks.set_external_ids.assert_not_awaited()
+        assert updated.metadata.recording_year == 1962
 
 
 async def test_release_tracks_are_matched_per_disc() -> None:
