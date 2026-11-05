@@ -2,47 +2,69 @@
 MusicBrainz performer enrichment for the Metadata Controller.
 
 Provides the PerformerEnrichmentMixin, mixed into the MetaDataController, which reads the
-MusicBrainz recordings of classical library tracks. The artists a track credits that the recording
-names as its performers get their MusicBrainz id, and the track gets the year it was recorded. A
-credited artist is recognised on the recording by its name, its MusicBrainz id, or the music
-provider artist MusicBrainz links it to. A track whose only performers are its track artists gets
-their exact performing roles. Credits are never renamed, changed or removed, and a performer the
-track does not credit is only added to a track that credits no artist but its composers. Such a
-track gets the performers the recording names, taken from the library's own artists or added to the
-library when MusicBrainz links them to a loaded music provider.
+MusicBrainz recordings of classical library tracks. The artists a track credits that the
+recording names as its performers get their MusicBrainz id, and the track gets the year it
+was recorded and the ids of the works it is a performance of. A credited artist is recognised
+on the recording by its name, its MusicBrainz id, or the music provider artist MusicBrainz
+links it to. A track whose only performers are its track artists gets their exact performing
+roles. Credits are never renamed, changed or removed, and a performer the track does not
+credit is only added to a track that credits no artist but its composers, or when an album's
+metadata update is forced. Such a track gets the performers the recording names that it does
+not credit yet, taken from the library's own artists or added to the library when MusicBrainz
+links them to a loaded music provider. A classical track without a work gets the work its
+file names by MusicBrainz id, or else the work of its recording, unless the recording was found
+by a name search alone or it is not known how it was found. A recording performing a whole group
+of pieces, such as a scene of an act, adds the group's pieces to the work listing that group.
+A recording read again by hand moves a track whose recording now performs other works onto
+those works, unless the track comes from a file.
 """
 
 from __future__ import annotations
 
+import logging
 from contextlib import suppress
+from enum import Enum, auto
 from time import time
 from typing import TYPE_CHECKING
 
-from music_assistant_models.enums import ArtistRole, MediaType
+from music_assistant_models.enums import ArtistRole, ExternalID, MediaType, RecordingSource
 from music_assistant_models.errors import InvalidDataError
 from music_assistant_models.media_items import Credit, ItemMapping
 
 from music_assistant.controllers.music.helpers import provider_mappings_from_urls
-from music_assistant.helpers.compare import compare_strings
+from music_assistant.helpers.compare import compare_strings, is_named_by
 from music_assistant.helpers.credit_roles import PERFORMING_ROLES
-from music_assistant.providers.musicbrainz.provider import relation_urls
+from music_assistant.helpers.logging import log_once
+from music_assistant.models.music_provider import MusicProvider
+from music_assistant.providers.musicbrainz.constants import MUSICBRAINZ_WEB_URL
+from music_assistant.providers.musicbrainz.provider import MusicbrainzProvider, relation_urls
 
 from .constants import MUSICBRAINZ_LINK_DOMAINS, REFRESH_INTERVAL
 from .helpers import fill_artist_from_musicbrainz
 
 if TYPE_CHECKING:
-    import logging
-    from collections.abc import Sequence
+    from collections.abc import Collection, Hashable, Sequence
 
-    from music_assistant_models.media_items import Album, Artist, MediaItemType, Track
+    from music_assistant_models.media_items import Album, Artist, MediaItemType, Track, Work
 
     from music_assistant import MusicAssistant
     from music_assistant.providers.musicbrainz.models import (
         MusicBrainzArtist,
         MusicBrainzRecording,
         MusicBrainzRelation,
+        MusicBrainzWork,
     )
-    from music_assistant.providers.musicbrainz.provider import MusicbrainzProvider
+
+
+class Reread(Enum):
+    """Why the recordings of classical tracks read before are read again."""
+
+    # Update metadata on the item
+    UPDATE = auto()
+    # Refresh item, after the item was read again from its source: a track without a file
+    # takes its recording's work ids as they are now, also none
+    REBUILD = auto()
+
 
 # the performing roles a credit and a MusicBrainz relation may have for the same performer
 _ROLE_FAMILIES: tuple[frozenset[ArtistRole], ...] = (
@@ -56,71 +78,223 @@ class PerformerEnrichmentMixin:
     """
     MusicBrainz performer enrichment for the MetaDataController.
 
-    Expects to be mixed with a class providing ``mass``, ``logger``,
-    ``schedule_update_metadata``, ``musicbrainz``, ``_match_library_artist`` and
-    ``_add_musicbrainz_artist``.
+    Expects to be mixed with a class providing ``mass``, ``logger``, ``_logged_hints``,
+    ``schedule_update_metadata``, ``musicbrainz``, ``_follow_merged_id``,
+    ``_match_library_artist``, ``_add_musicbrainz_artist``, ``_add_track_work``,
+    ``_musicbrainz_work_hierarchy``, ``_get_work_details``, ``_get_artist_details``,
+    ``_move_movement_tracks``, ``_store_group_pieces`` and ``_number_movement_tracks``.
     """
 
     if TYPE_CHECKING:
         mass: MusicAssistant
         logger: logging.Logger
+        _logged_hints: set[Hashable]
 
         def schedule_update_metadata(self, item: MediaItemType) -> None: ...  # noqa: D102
 
         @property
         def musicbrainz(self) -> MusicbrainzProvider | None: ...  # noqa: D102
 
+        async def _follow_merged_id(self, item: Album | Artist | Work, mbid: str) -> None: ...
+
         async def _match_library_artist(self, mb_artist: MusicBrainzArtist) -> Artist | None: ...
 
         async def _add_musicbrainz_artist(
-            self, mb_artist: MusicBrainzArtist, force_refresh: bool = False
+            self,
+            mb_artist: MusicBrainzArtist,
+            force_refresh: bool = False,
+            fetched_artists: dict[str, MusicBrainzArtist] | None = None,
+            album: Album | None = None,
         ) -> Artist | None: ...
 
-    async def _link_album_performers(self, album: Album) -> bool:
+        async def _add_track_work(
+            self,
+            track_id: str,
+            work_ids: Collection[str],
+            force_refresh: bool = False,
+            fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+        ) -> None: ...
+
+        async def _musicbrainz_work_hierarchy(
+            self,
+            musicbrainz: MusicbrainzProvider,
+            work: Work,
+            force_refresh: bool,
+            fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+        ) -> list[MusicBrainzWork]: ...
+
+        async def _get_work_details(
+            self,
+            musicbrainz: MusicbrainzProvider,
+            work_id: str,
+            force_refresh: bool,
+            fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+        ) -> MusicBrainzWork | None: ...
+
+        async def _get_artist_details(
+            self,
+            musicbrainz: MusicbrainzProvider,
+            mbid: str,
+            force_refresh: bool,
+            fetched_artists: dict[str, MusicBrainzArtist] | None = None,
+        ) -> MusicBrainzArtist: ...
+
+        async def _move_movement_tracks(
+            self,
+            musicbrainz: MusicbrainzProvider,
+            work: Work,
+            hierarchy: Sequence[MusicBrainzWork],
+            force_refresh: bool,
+            fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+        ) -> None: ...
+
+        async def _store_group_pieces(
+            self, work_id: int, number: int, mb_group: MusicBrainzWork
+        ) -> None: ...
+
+        async def _number_movement_tracks(
+            self, work: Work, track_ids: Collection[int] | None = None
+        ) -> None: ...
+
+    async def _link_album_performers(
+        self, album: Album, reread: Reread | None = None, force_refresh: bool = False
+    ) -> bool:
         """Read the recordings of an album's classical tracks, return whether it could."""
         if not (musicbrainz := self.musicbrainz):
             return False
         if not album.mbid:
             return True
-        tracks = [
-            track
-            for track in await self.mass.music.albums.get_library_album_tracks(album.item_id)
-            if _recording_due(track)
-        ]
+        album_tracks = await self.mass.music.albums.get_library_album_tracks(album.item_id)
+        tracks = [track for track in album_tracks if _recording_due(track, reread)]
         if not tracks:
             return True
         try:
-            release = await musicbrainz.get_release_details(album.mbid, with_performers=True)
+            # a forced refresh asks MusicBrainz again, rather than reading a cached result
+            async with self.mass.cache.handle_refresh(force_refresh):
+                release = await musicbrainz.get_release_details(album.mbid, with_performers=True)
         except InvalidDataError:
             recordings = {}
         else:
             recordings = release.recordings_by_id()
+            # MusicBrainz answers a merged release's old id with the release it was merged into
+            await self._follow_merged_id(album, release.id)
+        fetched_artists: dict[str, MusicBrainzArtist] = {}
+        fetched_works: dict[str, MusicBrainzWork | None] = {}
         for track in tracks:
             assert track.mbid is not None  # for type checking
-            if not (recording := recordings.get(track.mbid.casefold())):
-                if musicbrainz.rate_limited:
-                    # the tracks left are read on the next run
-                    return False
+            if musicbrainz.rate_limited:
+                # the tracks left are read on the next run
+                return False
+            on_release = (recording := recordings.get(track.mbid.casefold())) is not None
+            if not on_release:
                 # a track not on the album's release is looked up on its own
-                recording = await _get_recording(musicbrainz, track.mbid)
-            await self._apply_recording(track.item_id, recording)
+                recording = await self._get_recording(musicbrainz, track.mbid, force_refresh)
+                if recording and _lacks_work(track, recording, on_release):
+                    self._log_recording_without_work(track, recording)
+            await self._apply_recording(
+                track.item_id,
+                recording,
+                album,
+                reread,
+                on_release,
+                force_refresh,
+                fetched_artists,
+                fetched_works,
+            )
+        # counted over the whole album, as a run stopped by a time-out reads only some tracks
+        classical = [x for x in album_tracks if x.is_classical]
+        without_work = sum(
+            1
+            for x in classical
+            if x.mbid
+            and x.mbid.casefold() in recordings
+            and _lacks_work(x, recordings[x.mbid.casefold()], on_release=True)
+        )
+        if without_work:
+            log_once(
+                self.logger,
+                self._logged_hints,
+                ("release_works", album.mbid),
+                logging.INFO,
+                'Classical tracks of album "%s" are not linked to a work on MusicBrainz (%s of %s), '
+                "link their recordings to their works: %s/release/%s/edit-relationships",
+                album.name,
+                without_work,
+                len(classical),
+                MUSICBRAINZ_WEB_URL,
+                album.mbid,
+            )
         return True
 
-    async def _link_track_performers(self, track: Track) -> bool:
+    async def _link_track_performers(
+        self,
+        track: Track,
+        reread: Reread | None = None,
+        force_refresh: bool = False,
+        fetched_artists: dict[str, MusicBrainzArtist] | None = None,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> bool:
         """Read the recording of a classical track, return whether it could."""
         if not (musicbrainz := self.musicbrainz):
             return False
         if track.mbid:
+            recording = await self._get_recording(musicbrainz, track.mbid, force_refresh)
+            if recording and _lacks_work(track, recording, on_release=False):
+                self._log_recording_without_work(track, recording)
             await self._apply_recording(
-                track.item_id, await _get_recording(musicbrainz, track.mbid)
+                track.item_id,
+                recording,
+                reread=reread,
+                force_refresh=force_refresh,
+                fetched_artists=fetched_artists,
+                fetched_works=fetched_works if fetched_works is not None else {},
             )
         return True
 
-    async def _apply_recording(self, track_id: str, recording: MusicBrainzRecording | None) -> None:
-        """Identify a track's credited performers on its recording and store its recording year."""
+    async def _apply_recording(
+        self,
+        track_id: str,
+        recording: MusicBrainzRecording | None,
+        album: Album | None = None,
+        reread: Reread | None = None,
+        on_release: bool = False,
+        force_refresh: bool = False,
+        fetched_artists: dict[str, MusicBrainzArtist] | None = None,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> None:
+        """Store the works, performers and year of its recording on a library track."""
         # read again, as identifying the album's earlier tracks may have merged its artists
         track = await self.mass.music.tracks.get_library_item(track_id)
+        # a classical name search is composer, album and track title, which dozens of
+        # performances share (35 releases are called "Symphonies Nos. 40 & 41"), so its
+        # first hit may be another orchestra's recording, with other performers and year
+        if recording and not _recording_trusted(track, on_release):
+            recording = None
+        work_ids = {value for id_type, value in track.external_ids if id_type == ExternalID.MB_WORK}
+        changed = False
         if recording:
+            if not work_ids:
+                work_ids = set(recording.performance_work_ids)
+            elif reread and (new_ids := self._new_work_ids(track, recording, reread)) is not None:
+                work_ids, changed = new_ids, True
+                await self.mass.music.tracks.set_external_ids(
+                    track.item_id,
+                    {
+                        *(x for x in track.external_ids if x[0] != ExternalID.MB_WORK),
+                        *((ExternalID.MB_WORK, work_id) for work_id in new_ids),
+                    },
+                )
+            await self._store_recording_works(track, recording, force_refresh, fetched_works)
+            # read again, as its work may have moved onto the work above and left the library
+            track = await self.mass.music.tracks.get_library_item(track_id)
+        # a refresh checks every placement, as it read the track's source again
+        if track.work and (changed or reread == Reread.REBUILD):
+            await self._place_track_again(track, work_ids, changed)
+        await self._add_track_work(track.item_id, work_ids, force_refresh, fetched_works)
+        if recording:
+            # read again, as the work may have credited its composers, who are no performers
+            track = await self.mass.music.tracks.get_library_item(track_id)
+            await self._store_recording_pieces(track, recording, force_refresh, fetched_works)
             relations = recording.performing_relations
             composers = {x.artist.item_id for x in track.credits if x.role == ArtistRole.COMPOSER}
             track_credits = _credits_with_main_artists(track)
@@ -137,7 +311,9 @@ class PerformerEnrichmentMixin:
                 credited = identified.get(credit.artist.item_id, credit.artist)
                 naming = _relations_naming(credit, relations)
                 if not naming and credit.artist.item_id not in composers:
-                    naming = await self._relations_linking(credit, credited, unnamed)
+                    naming = await self._relations_linking(
+                        credit, credited, unnamed, force_refresh, fetched_artists
+                    )
                 if not naming:
                     continue
                 if not (artist := await self._identify_performer(credited, naming)):
@@ -146,16 +322,142 @@ class PerformerEnrichmentMixin:
                 if credit.role == ArtistRole.MAIN_ARTIST:
                     main_artists[credit.artist.item_id] = (artist, naming)
             await self._credit_performing_main_artists(track, main_artists)
-            await self._credit_recording_performers(track, relations)
-        await self.mass.music.tracks.mark_recording_read(
-            int(track.item_id), recording.recording_year if recording else None
+            await self._credit_recording_performers(
+                track, relations, album, reread, force_refresh, fetched_artists
+            )
+            if relations:
+                await self._log_performers_named_otherwise(track, unnamed, identified)
+            elif _lacks_performer_roles(track):
+                log_once(
+                    self.logger,
+                    self._logged_hints,
+                    ("recording_performers", recording.id),
+                    logging.DEBUG,
+                    'Recording of "%s" names no performers on MusicBrainz, add them: %s/recording/%s',
+                    track.name,
+                    MUSICBRAINZ_WEB_URL,
+                    recording.id,
+                )
+        await self._mark_recording_read(int(track.item_id), recording)
+
+    async def _store_recording_works(
+        self,
+        track: Track,
+        recording: MusicBrainzRecording,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> None:
+        """Give a track without MusicBrainz work ids those of the works its recording performs."""
+        if not (work_ids := recording.performance_work_ids) or any(
+            id_type == ExternalID.MB_WORK for id_type, _ in track.external_ids
+        ):
+            return
+        await self.mass.music.tracks.set_external_ids(
+            track.item_id,
+            {*track.external_ids, *((ExternalID.MB_WORK, work_id) for work_id in work_ids)},
         )
+        # the tracks performing a part, such as an aria, move onto the library work above it
+        if (
+            track.work
+            and (work := await self.mass.music.works.get_library_item(track.work.item_id)).mbid
+            in work_ids
+            and (musicbrainz := self.musicbrainz)
+        ):
+            await self._move_movement_tracks(
+                musicbrainz,
+                work,
+                await self._musicbrainz_work_hierarchy(
+                    musicbrainz, work, force_refresh, fetched_works
+                ),
+                force_refresh,
+                fetched_works,
+            )
+
+    def _new_work_ids(
+        self, track: Track, recording: MusicBrainzRecording, reread: Reread
+    ) -> set[str] | None:
+        """Return the work ids a track takes from its recording, None to keep its own."""
+        stored = {
+            value.casefold()
+            for id_type, value in track.external_ids
+            if id_type == ExternalID.MB_WORK
+        }
+        new_ids = set(recording.performance_work_ids)
+        new = {x.casefold() for x in new_ids}
+        if self._read_from_file(track):
+            if new and not new & stored:
+                self._log_file_work_differs(track, recording)
+            return None
+        # a refresh takes the recording's works as they are now, also none
+        if reread == Reread.REBUILD:
+            return new_ids if new != stored else None
+        return new_ids if new and not new & stored else None
+
+    async def _place_track_again(self, track: Track, work_ids: set[str], replaced: bool) -> None:
+        """Take a track off its work when its MusicBrainz work ids no longer name that work."""
+        assert track.work is not None  # for type checking
+        work = await self.mass.music.works.get_library_item(track.work.item_id)
+        ids = {x.casefold() for x in work_ids}
+        # a file's tags may name the work, which its track then has no id of
+        if work.mbid and self._read_from_file(track):
+            ids.add(work.mbid.casefold())
+        movements = await self.mass.music.works.get_movements(int(work.item_id))
+        named = {x.casefold() for x in (work.mbid, *(m.mbid for m in movements)) if x}
+        if ids & named:
+            await self._number_movement_tracks(work, [int(track.item_id)])
+            return
+        # a work not looked up yet lists no movements, so a track lifted onto it stays
+        if ids and not movements and not work.metadata.last_musicbrainz_lookup:
+            return
+        if not ids and not replaced:
+            return
+        self.logger.debug('Taking "%s" off work "%s"', track.name, work.name)
+        await self.mass.music.tracks.set_work(int(track.item_id), None)
+        await self.mass.music.classification.update(track_ids=[int(track.item_id)])
+        await self.mass.music.works.remove_if_empty(work.item_id)
+
+    def _read_from_file(self, track: Track) -> bool:
+        """Return whether a library track comes from a file or a server, whose tags may have ids."""
+        return any(
+            (
+                provider := self.mass.get_provider(
+                    x.provider_instance, True, provider_type=MusicProvider
+                )
+            )
+            and not provider.is_streaming_provider
+            for x in track.provider_mappings
+        )
+
+    async def _store_recording_pieces(
+        self,
+        track: Track,
+        recording: MusicBrainzRecording,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> None:
+        """Store the pieces of the groups a recording performs whole in the work of its track."""
+        if not track.work or not (musicbrainz := self.musicbrainz):
+            return
+        work = await self.mass.music.works.get_library_item(track.work.item_id)
+        for relation in recording.relations or ():
+            # a group is a work with pieces of its own, such as a scene of an act
+            group = relation.work
+            if relation.type != "performance" or not group or not group.movements:
+                continue
+            if (
+                number := await self._group_number(
+                    musicbrainz, work, group, force_refresh, fetched_works
+                )
+            ) is not None:
+                await self._store_group_pieces(int(work.item_id), number, group)
 
     async def _relations_linking(
         self,
         credit: Credit,
         credited: Artist | ItemMapping,
         relations: Sequence[MusicBrainzRelation],
+        force_refresh: bool,
+        fetched_artists: dict[str, MusicBrainzArtist] | None,
     ) -> list[MusicBrainzRelation]:
         """Return the relations whose artist is the credited one, by id or provider link."""
         if not (candidates := _relations_of_role(credit, relations)):
@@ -173,16 +475,24 @@ class PerformerEnrichmentMixin:
         linking: list[MusicBrainzRelation] = []
         for relation in candidates:
             assert relation.artist is not None  # for type checking
-            if mapped & await self._provider_artists(musicbrainz, relation.artist.id):
+            if mapped & await self._provider_artists(
+                musicbrainz, relation.artist.id, force_refresh, fetched_artists
+            ):
                 linking.append(relation)
         return linking
 
     async def _provider_artists(
-        self, musicbrainz: MusicbrainzProvider, mbid: str
+        self,
+        musicbrainz: MusicbrainzProvider,
+        mbid: str,
+        force_refresh: bool,
+        fetched_artists: dict[str, MusicBrainzArtist] | None,
     ) -> set[tuple[str, str]]:
         """Return the provider artists MusicBrainz links an artist to, by domain and item id."""
         try:
-            details = await musicbrainz.get_artist_details(mbid)
+            details = await self._get_artist_details(
+                musicbrainz, mbid, force_refresh, fetched_artists
+            )
         except InvalidDataError:
             return set()
         mappings = await provider_mappings_from_urls(
@@ -236,11 +546,21 @@ class PerformerEnrichmentMixin:
             for credit in _credits_with_main_artists(track)
             if credit.role == ArtistRole.MAIN_ARTIST and credit.artist.item_id not in composers
         ]
-        # once credited, a track artist left without a role would no longer count as a performer
-        if not performers or any(x.artist.item_id not in identified for x in performers):
+        if not any(x.artist.item_id in identified for x in performers):
             return
         new_credits: list[Credit] = []
         for performer in performers:
+            if performer.artist.item_id not in identified:
+                # once the track has performing credits, a track artist without one would no
+                # longer count as a performer
+                new_credits.append(
+                    Credit(
+                        artist=performer.artist,
+                        role=ArtistRole.PERFORMER,
+                        position=performer.position,
+                    )
+                )
+                continue
             artist, relations = identified[performer.artist.item_id]
             for relation in relations:
                 assert relation.performing_role is not None  # for type checking
@@ -255,24 +575,39 @@ class PerformerEnrichmentMixin:
         await self.mass.music.tracks.add_credits(int(track.item_id), new_credits)
 
     async def _credit_recording_performers(
-        self, track: Track, relations: Sequence[MusicBrainzRelation]
+        self,
+        track: Track,
+        relations: Sequence[MusicBrainzRelation],
+        album: Album | None = None,
+        reread: Reread | None = None,
+        force_refresh: bool = False,
+        fetched_artists: dict[str, MusicBrainzArtist] | None = None,
     ) -> None:
-        """Credit a track naming no artist but its composers with its recording's performers."""
+        """Credit a track with the performers of its recording it does not name."""
         composers = {x.artist.item_id for x in track.credits if x.role == ArtistRole.COMPOSER}
         track_credits = _credits_with_main_artists(track)
-        if any(
-            credit.role in PERFORMING_ROLES
-            or (credit.role == ArtistRole.MAIN_ARTIST and credit.artist.item_id not in composers)
+        performers = [
+            credit
             for credit in track_credits
-        ):
+            if credit.role in PERFORMING_ROLES
+            or (credit.role == ArtistRole.MAIN_ARTIST and credit.artist.item_id not in composers)
+        ]
+        if performers and not reread:
             return
+        credited = {x.artist.item_id for x in performers}
+        # the added performers follow the credits the track has
+        start = max((x.position for x in track_credits), default=-1) + 1 if performers else 0
         new_credits: list[Credit] = []
-        for position, relation in enumerate(relations):
+        for position, relation in enumerate(relations, start):
             assert relation.artist is not None  # for type checking
             assert relation.performing_role is not None  # for type checking
+            if any(_names_artist(relation, x.artist.name) for x in performers):
+                continue
             if not (artist := await self._match_library_artist(relation.artist)):
-                artist = await self._add_musicbrainz_artist(relation.artist)
-            if artist:
+                artist = await self._add_musicbrainz_artist(
+                    relation.artist, force_refresh, fetched_artists, album
+                )
+            if artist and artist.item_id not in credited:
                 new_credits.append(
                     Credit(
                         artist=ItemMapping.from_item(artist),
@@ -284,15 +619,139 @@ class PerformerEnrichmentMixin:
         if new_credits:
             await self.mass.music.tracks.add_credits(int(track.item_id), new_credits)
 
+    async def _mark_recording_read(
+        self, track_id: int, recording: MusicBrainzRecording | None
+    ) -> None:
+        """Store when a track's recording was read, and the year of a recording that was found."""
+        # a read without a usable recording shows nothing about the year, so it keeps the stored one
+        await self.mass.music.tracks.mark_recording_read(
+            track_id, recording.recording_year if recording else None, keep_year=recording is None
+        )
 
-async def _get_recording(
-    musicbrainz: MusicbrainzProvider, recording_id: str
-) -> MusicBrainzRecording | None:
-    """Return a recording with its related artists, works and places, None when unknown."""
-    try:
-        return await musicbrainz.get_recording_relations(recording_id)
-    except InvalidDataError:
-        return None
+    def _log_file_work_differs(self, track: Track, recording: MusicBrainzRecording) -> None:
+        """Log that a file track names another work than MusicBrainz links its recording to."""
+        mb_works = [
+            x.work.title for x in recording.relations or [] if x.type == "performance" and x.work
+        ]
+        log_once(
+            self.logger,
+            self._logged_hints,
+            ("file_work", track.uri),
+            logging.INFO,
+            'Track "%s" stays on work "%s", while MusicBrainz links its recording to "%s"; '
+            "check the work tags of the file or the work link of the recording: "
+            "%s/recording/%s",
+            track.name,
+            track.work.name if track.work else "",
+            '", "'.join(mb_works),
+            MUSICBRAINZ_WEB_URL,
+            recording.id,
+        )
+
+    def _log_recording_without_work(self, track: Track, recording: MusicBrainzRecording) -> None:
+        """Log that a classical track's recording is linked to no work on MusicBrainz."""
+        log_once(
+            self.logger,
+            self._logged_hints,
+            ("recording_work", recording.id),
+            logging.DEBUG,
+            'Classical track "%s" is not linked to a work on MusicBrainz, '
+            "link its recording to its work: %s/recording/%s",
+            track.name,
+            MUSICBRAINZ_WEB_URL,
+            recording.id,
+        )
+
+    async def _log_performers_named_otherwise(
+        self,
+        track: Track,
+        unnamed: Sequence[MusicBrainzRelation],
+        identified: dict[str, Artist],
+    ) -> None:
+        """Log the performers a track credits whose MusicBrainz artist goes by a fuller name."""
+        if not self.logger.isEnabledFor(logging.DEBUG):
+            return
+        composers = {x.artist.item_id for x in track.credits if x.role == ArtistRole.COMPOSER}
+        for credit in _credits_with_main_artists(track):
+            if credit.artist.item_id in identified or credit.artist.item_id in composers:
+                continue
+            mb_artists = {
+                x.artist.id: x.artist
+                for x in _relations_of_role(credit, unnamed)
+                if x.artist and is_named_by(credit.artist.name, x.artist)
+            }
+            if len(mb_artists) != 1:
+                continue
+            (mb_artist,) = mb_artists.values()
+            artist = await self.mass.music.artists.get_library_item(credit.artist.item_id)
+            if artist.mbid or not (urls := MusicbrainzProvider.reverse_lookup_urls(artist)):
+                continue
+            log_once(
+                self.logger,
+                self._logged_hints,
+                ("performer_name", artist.uri),
+                logging.DEBUG,
+                'Performer "%s" of "%s" is probably MusicBrainz artist "%s", '
+                "add %s to their MusicBrainz page: %s/artist/%s",
+                artist.name,
+                track.name,
+                mb_artist.name,
+                urls[0],
+                MUSICBRAINZ_WEB_URL,
+                mb_artist.id,
+            )
+
+    async def _get_recording(
+        self, musicbrainz: MusicbrainzProvider, recording_id: str, force_refresh: bool
+    ) -> MusicBrainzRecording | None:
+        """Return a recording with its related artists, works and places, None when unknown."""
+        try:
+            # a forced refresh asks MusicBrainz again, rather than reading a cached result
+            async with self.mass.cache.handle_refresh(force_refresh):
+                return await musicbrainz.get_recording_relations(recording_id)
+        except InvalidDataError:
+            return None
+
+    async def _group_number(
+        self,
+        musicbrainz: MusicbrainzProvider,
+        work: Work,
+        group: MusicBrainzWork,
+        force_refresh: bool,
+        fetched_works: dict[str, MusicBrainzWork | None] | None = None,
+    ) -> int | None:
+        """Return the number a work lists a MusicBrainz group of pieces under, if it does."""
+        group_id = group.id.casefold()
+        for movement in await self.mass.music.works.get_movements(int(work.item_id)):
+            if movement.parent is None and movement.mbid and movement.mbid.casefold() == group_id:
+                return movement.number
+        # a work not looked up yet has no movements, so MusicBrainz shows its number
+        if not work.mbid or not any(
+            x.work and x.work.id.casefold() == work.mbid.casefold() for x in group.parent_relations
+        ):
+            return None
+        try:
+            mb_work = await self._get_work_details(
+                musicbrainz, work.mbid, force_refresh, fetched_works
+            )
+        except InvalidDataError:
+            return None
+        place = mb_work.part_movement(group.id) if mb_work else None
+        return place.number if place else None
+
+
+def _recording_trusted(track: Track, on_release: bool) -> bool:
+    """Return whether a track's recording is identified reliably enough to use it."""
+    return on_release or track.metadata.recording_source not in (None, RecordingSource.SEARCH)
+
+
+def _lacks_work(track: Track, recording: MusicBrainzRecording, on_release: bool) -> bool:
+    """Return whether a track's reliably identified recording has no work on MusicBrainz."""
+    return (
+        not recording.performance_work_ids
+        and _recording_trusted(track, on_release)
+        and not any(id_type == ExternalID.MB_WORK for id_type, _ in track.external_ids)
+    )
 
 
 def _credits_with_main_artists(track: Track) -> list[Credit]:
@@ -311,10 +770,12 @@ def _lacks_performer_roles(track: Track) -> bool:
     return not any(x.role in PERFORMING_ROLES for x in track.credits)
 
 
-def _recording_due(track: Track) -> bool:
-    """Return whether the recording of a classical library track is due a read."""
+def _recording_due(track: Track, reread: Reread | None = None) -> bool:
+    """Return whether a library track is a classical track whose recording is due a read."""
     if not track.is_classical or track.mbid is None:
         return False
+    if reread is not None:
+        return True
     last_lookup = track.metadata.last_musicbrainz_recording_lookup
     # one read before is due again once stale, while the track still has no performer
     stale = last_lookup is not None and last_lookup < time() - REFRESH_INTERVAL
