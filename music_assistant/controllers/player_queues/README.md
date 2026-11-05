@@ -48,7 +48,7 @@ the domain `player_queues`, config entries, and a lifecycle. It sits between the
 and the targets for playback, and coordinates with several sibling controllers:
 
 - **Music Controller (`mass.music`)** — the heavy dependency for resolving *what* to play. It
-  looks up media items by URI, expands artists/albums/genres/playlists/podcasts/folders into
+  looks up media items by URI, expands artists/albums/works/genres/playlists/podcasts/folders into
   tracks, fetches dynamic radio and recently-played tracks, supplies resume positions, and records
   play counts. The queue controller resolves abstract media references into concrete
   `QueueItem`/`Track` lists through it.
@@ -86,7 +86,7 @@ and the targets for playback, and coordinates with several sibling controllers:
 | `PlayerQueueData` (server) | The **complete, server-held state** of a queue (`state.py`). Wraps the wire `PlayerQueue` and adds the state that never leaves the server: the ordered `QueueItem` list, the full media items behind the dynamic `sources`, the enqueued parent items, the owning user, the transient stream-session fields, and runtime-only bookkeeping. Owns the cache (de)serialization for the pair. One per `queue_id`. |
 | `QueueItem` | A single playable entry: the media-item reference, where it was played from (`origin`), the user whose play and progress it counts for (`userid`), whether Autoplay added it (`added_by_autoplay`), its resolved stream details, an ordering index, and per-item `extra_attributes` (e.g. playback speed). Serializable to and from the cache. |
 | `Player` / `PlayerMedia` | `Player` is the device whose real-time state the queue is reconciled against (state, active source, corrected elapsed time, type). `PlayerMedia` is the resolved playback payload (uri, images, ...) handed to the player for a queue item. |
-| `MediaItemType` family | The source media abstractions (track, album, artist, playlist, podcast, podcast episode, audiobook, genre, browse folder, item mapping) that the controller expands/resolves into concrete tracks and `QueueItem`s before enqueueing. |
+| `MediaItemType` family | The source media abstractions (track, album, work, artist, playlist, podcast, podcast episode, audiobook, genre, browse folder, item mapping) that the controller expands/resolves into concrete tracks and `QueueItem`s before enqueueing. |
 
 The distinction between the two queue types is central: `PlayerQueue` is the lightweight snapshot on
 the wire, while `PlayerQueueData` is the full server-side record (one per `queue_id`) that owns it —
@@ -156,7 +156,7 @@ analogous to how the Player Controller pairs runtime state with the wire `Player
   being started needs the source slot they hold.
 - **Shuffle is a queue setting; only the media's own order overrides it.** Shuffle stays as the
   user left it across everything they play, except when the media carries an order of its own:
-  starting an album, podcast, podcast episode, audiobook or radio station
+  starting an album, work, podcast, podcast episode, audiobook or radio station
   (`ORDERED_MEDIA_TYPES`) with *play* or *replace* switches shuffle off, because those are
   sequenced content, or a single endless stream for a radio station, rather than a pool of tracks.
   An artist counts as sequenced too when it plays its albums under an album order. Top tracks, an
@@ -760,8 +760,8 @@ Close choices keep some randomness, and Smart Fades still decides the actual tra
 ## Track Resolution
 
 Non-track media must be expanded into the actual tracks, episodes or books to enqueue
-(`media_resolver.py`). Each source type (artist, album, genre, playlist, podcast, podcast episode,
-audiobook, audiobook collection, finite radio station, browse folder) resolves into a concrete
+(`media_resolver.py`). Each source type (artist, album, work, genre, playlist, podcast, podcast
+episode, audiobook, audiobook collection, finite radio station, browse folder) resolves into a concrete
 list, applying the configured selection rules (e.g. top tracks vs library tracks), resolving
 library-versus-provider variants, and optionally ordering the result. A podcast episode resolves to
 itself with its resume point, an audiobook collection to its first book that is not finished, and
@@ -771,6 +771,11 @@ for images.
 
 Data flow: media item → Music controller lookups → `Track`/`QueueItem` list; queue item → Metadata
 controller → `PlayerMedia`.
+
+A work plays its most complete recording. When it only has recordings of its parts, or these last
+longer than an incomplete recording of the work, it plays the performance with the most parts.
+Parts that are missing from it are played from another recording. Tracks that are not available are
+skipped. Only the tracks are recorded as played, not the work.
 
 A track known only by an external id (a MusicBrainz recording id or an ISRC, its `provider`
 set to `external`) is the exception. It goes onto the queue as it is and is looked up on the
@@ -915,7 +920,7 @@ player_queues/
 ├── managed_pool.py # ManagedPool: bounded dynamic-source pool, topped up + recency-gated, with
 │                   #   finite sources materialized to play through once (or over again when
 │                   #   added more than once)
-├── media_resolver.py # MediaResolver: resolves source media items (artist/album/genre/playlist/
+├── media_resolver.py # MediaResolver: resolves source media items (artist/album/work/genre/playlist/
 │                   #   audiobook/podcast/browse folder) into the concrete tracks to enqueue, chooses
 │                   #   the source of an album, plus the successor (next episode/book) of an item that
 │                   #   finished playing
@@ -973,7 +978,7 @@ the global value.
 
 | Key | Scope | Default | Read by |
 | --- | --- | --- | --- |
-| `default_enqueue_option_<media type>` (artist, album, track, genre, playlist; hidden: collection, audiobook, podcast, podcast episode, sound effect, folder) | global | *auto* for a track (*play* while the queue plays or is paused, *replace* otherwise), *replace* for the others | `queue_loader.py`, for a play request that names no option |
+| `default_enqueue_option_<media type>` (artist, album (also used for a work), track, genre, playlist; hidden: collection, audiobook, podcast, podcast episode, sound effect, folder) | global | *auto* for a track (*play* while the queue plays or is paused, *replace* otherwise), *replace* for the others | `queue_loader.py`, for a play request that names no option |
 | `default_enqueue_option_live_sources` | global | *replace* | `queue_loader.py`, for a radio station |
 | `default_enqueue_select_artist` | global | `prefer_library` | `media_resolver.py` |
 | `default_enqueue_order_artist` | global | `shuffled_tracks` | `media_resolver.py` |
