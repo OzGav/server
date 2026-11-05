@@ -34,6 +34,10 @@ CONF_FILE_NAMES_REREAD_DUE = "file_names_reread_due"
 # Hidden conf: Read the files again that may take their album or artist from their folder now?
 CONF_FOLDER_NAMES_REREAD_DUE = "folder_names_reread_due"
 
+# Hidden config marking that unchanged music files have been re-read for their classical
+# details
+CONF_CLASSICAL_REPARSE_DONE = "classical_reread_done"
+
 # Use a prefix: Authors/ narrators cannot be distinguished by their file path, like music artists.
 AUTHOR_ID_PREFIX: Final[str] = "author:"
 NARRATOR_ID_PREFIX: Final[str] = "narrator:"
