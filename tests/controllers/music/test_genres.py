@@ -1232,6 +1232,25 @@ class TestAddItemLinksGenres:
             "EnrichedExtra",
         }
 
+    async def test_new_item_is_classified_by_its_genres_before_its_metadata_scan(
+        self, mass: MusicAssistant, genre_ctrl: GenreController
+    ) -> None:
+        """The metadata scan of an album added by hand sees it as classical by its genre."""
+        seen: list[bool] = []
+
+        async def _update_metadata(library_item: Album, *_: Any) -> Album:
+            seen.append(library_item.is_classical)
+            return library_item
+
+        album = _genre_album("Classical By Genre Album", {"Classical"})
+        with (
+            patch.object(mass.music, "get_item", AsyncMock(return_value=album)),
+            patch.object(mass.metadata, "update_metadata", side_effect=_update_metadata),
+        ):
+            await mass.music.add_item_to_library(album)
+
+        assert seen == [True]
+
     async def test_artist_merged_during_its_add_keeps_the_older_artists_links(
         self, mass: MusicAssistant, genre_ctrl: GenreController
     ) -> None:
