@@ -37,6 +37,7 @@ from music_assistant_models.helpers import get_global_cache_value
 from music_assistant_models.media_items import (
     Album,
     Artist,
+    ItemMapping,
     MediaItemImage,
     MediaItemMetadata,
     ProviderMapping,
@@ -89,7 +90,7 @@ from .constants import (
 from .helpers import fill_artist_from_musicbrainz, is_latin, musicbrainz_name, plain_hyphens
 
 if TYPE_CHECKING:
-    from collections.abc import Hashable, Iterable, Sequence
+    from collections.abc import Awaitable, Callable, Hashable, Iterable, Sequence
 
     from music_assistant_models.config_entries import CoreConfig
     from music_assistant_models.enums import Period
@@ -188,6 +189,13 @@ class MetadataEnrichmentMixin:
 
         @property
         def link_providers_via_musicbrainz(self) -> bool: ...  # noqa: D102
+
+        async def _confirm_composer(
+            self,
+            mbid: str,
+            details: MusicBrainzArtist | None = None,
+            force_refresh: bool = False,
+        ) -> None: ...
 
     @property
     def musicbrainz(self) -> MusicbrainzProvider | None:
@@ -289,7 +297,7 @@ class MetadataEnrichmentMixin:
         )
         return await self.mass.music.albums.get_library_item(album.item_id)
 
-    async def _update_artist_metadata(  # noqa: PLR0915
+    async def _update_artist_metadata(  # noqa: C901, PLR0912, PLR0915
         self, artist: Artist, force_refresh: bool = False, rebuild: bool = False
     ) -> None:
         """Get/update rich metadata for an artist; a rebuild replaces its life dates and period."""
@@ -347,6 +355,7 @@ class MetadataEnrichmentMixin:
 
         # The musicbrainz ID is mandatory for all metadata lookups
         merge_mbid: str | None = None
+        confirm_mbid: str | None = None
         reliable = bool(artist.mbid)
         retry_soon = False
         if not artist.mbid:
@@ -367,12 +376,17 @@ class MetadataEnrichmentMixin:
         # a failed identification leaves the MusicBrainz lookup marker unset for a later retry
         if not retry_soon:
             own_mbid = artist.mbid
+            unchecked = reliable and (
+                force_refresh or artist.metadata.last_musicbrainz_lookup is None
+            )
             retry_soon = await self._link_artist_to_musicbrainz(
                 artist, rebuild, follow_merged=reliable, force_refresh=force_refresh
             )
             if own_mbid and artist.mbid != own_mbid:
                 # the id an artist merged on MusicBrainz led to is as reliable as the old one
                 merge_mbid = artist.mbid
+            elif unchecked and not retry_soon:
+                confirm_mbid = own_mbid
 
         # don't merge online genres on top of source-supplied ones; propagation-derived
         # genres also count as a local source so they survive metadata refreshes
@@ -460,9 +474,25 @@ class MetadataEnrichmentMixin:
         await self.mass.music.artists.update_item_in_library(artist.item_id, artist)
         # an id a name search found may belong to a namesake, so only a reliable one merges
         if merge_mbid:
-            await self.mass.music.artists.merge_library_artists_by_mbid(
-                int(artist.item_id), merge_mbid
+            await self._merge_identified_artist(
+                int(artist.item_id), merge_mbid, force_refresh=force_refresh
             )
+        elif confirm_mbid:
+            await self._confirm_if_composer(int(artist.item_id), confirm_mbid, force_refresh)
+
+    async def _merge_identified_artist(
+        self, artist_id: int, mbid: str, force_refresh: bool = False
+    ) -> None:
+        """Merge the artists sharing an artist's newly found MusicBrainz id, confirm a composer."""
+        survivor_id = await self.mass.music.artists.merge_library_artists_by_mbid(artist_id, mbid)
+        await self._confirm_if_composer(survivor_id, mbid, force_refresh)
+
+    async def _confirm_if_composer(
+        self, artist_id: int, mbid: str, force_refresh: bool = False
+    ) -> None:
+        """Join the other spellings of an artist to it when it is a classical composer."""
+        if await self._is_classical_composer(artist_id):
+            await self._confirm_composer(mbid, force_refresh=force_refresh)
 
     def _select_description(
         self,
@@ -1315,7 +1345,9 @@ class MetadataEnrichmentMixin:
                 return False
             # a forced refresh asks MusicBrainz again, rather than reading a cached result
             async with self.mass.cache.handle_refresh(force_refresh):
-                resolved = await musicbrainz.resolve_recording(track, by_name=by_name)
+                resolved = await musicbrainz.resolve_recording(
+                    track, get_album=_album_getter(self.mass, track), by_name=by_name
+                )
             if resolved is None:
                 self.logger.debug("Track %s was not found on MusicBrainz", track.name)
             else:
@@ -1909,6 +1941,25 @@ def _drop_provider_images(metadata: MediaItemMetadata, provider_instance_id: str
             UniqueList(img for img in metadata.images if img.provider != provider_instance_id)
             or None
         )
+
+
+def _album_getter(
+    mass: MusicAssistant, track: Track
+) -> Callable[[], Awaitable[Album | ItemMapping | None]]:
+    """Return a getter of a track's album with its ids, which reads a library album once."""
+    album = track.album
+    unread = isinstance(album, ItemMapping) and album.provider == "library"
+
+    async def get_album() -> Album | ItemMapping | None:
+        nonlocal album, unread
+        if unread and album:
+            unread = False
+            # a library track only has a summary of its album, without its ids
+            with suppress(MediaNotFoundError):
+                album = await mass.music.albums.get_library_item(album.item_id)
+        return album
+
+    return get_album
 
 
 def _refresh_timestamp(retry_soon: bool, not_before: int = 0) -> int:

@@ -2235,9 +2235,7 @@ class TracksController(MediaControllerBase[Track]):
         self._mark_own_recording_id(item)
         await split_joined_composers(self.mass, item)
         await credit_performing_composer(self.mass, item)
-        work_id = (
-            await self.mass.music.works.get_or_add_library_work_id(item.work) if item.work else None
-        )
+        work_id = await self._get_or_add_work_id(item)
         db_id = await self.mass.music.database.insert(
             self.db_table,
             {
@@ -2460,14 +2458,24 @@ class TracksController(MediaControllerBase[Track]):
     ) -> tuple[int | None, dict[str, int | str | None]]:
         """Return the work id and the movement columns of a library track after an update."""
         cur_work_id = int(cur_item.work.item_id) if cur_item.work else None
-        new_work_id = (
-            await self.mass.music.works.get_or_add_library_work_id(update.work)
-            if update.work
-            else None
-        )
+        if not cur_work_id or overwrite:
+            new_work_id = await self._get_or_add_work_id(update)
+        else:
+            # a merge keeps the stored work, so the update's work is not added to the library
+            new_work_id = (
+                await self.mass.music.works.get_library_work_id(update.work)
+                if update.work
+                else None
+            )
         # like the artists, a source without a work or movement keeps the stored one
         preferred, fallback = (update, cur_item) if overwrite else (cur_item, update)
-        if cur_work_id and new_work_id and cur_work_id != new_work_id:
+        # a work with a MusicBrainz id that is not in the library is another work too
+        other_work = (
+            new_work_id != cur_work_id
+            if new_work_id
+            else isinstance(update.work, Work) and bool(update.work.mbid)
+        )
+        if cur_work_id and other_work:
             # a movement belongs to its work, so the movement of another work never fills it in
             fallback = preferred
         work_id = (new_work_id or cur_work_id) if overwrite else (cur_work_id or new_work_id)
@@ -2815,6 +2823,23 @@ class TracksController(MediaControllerBase[Track]):
             artist_id = await self.mass.music.artists.merge_library_artists_by_mbid(artist_id, mbid)
             resolved_artists[artist.provider, artist.item_id] = artist_id
         return artist_id
+
+    async def _get_or_add_work_id(self, track: Track) -> int | None:
+        """Return the library id of a track's work, adding it when it has a MusicBrainz work id."""
+        if not track.work:
+            return None
+        works = self.mass.music.works
+        if (work_id := await works.get_or_add_library_work_id(track.work)) or not isinstance(
+            track.work, Work
+        ):
+            return work_id
+        # a work named after the title is the MusicBrainz work the track itself has, if only one
+        work_ids = [value for id_type, value in track.external_ids if id_type == ExternalID.MB_WORK]
+        if len(work_ids) != 1:
+            return None
+        return await works.get_or_add_library_work_id(
+            replace(track.work, external_ids={(ExternalID.MB_WORK, work_ids[0])})
+        )
 
     async def _keep_held_placement(self, update: Track, cur_item: Track) -> None:
         """Keep a track's work and movement when the update's work is one it already performs."""
