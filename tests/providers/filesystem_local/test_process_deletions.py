@@ -13,6 +13,7 @@ from music_assistant_models.media_items import (
     ProviderMapping,
     Track,
     UniqueList,
+    Work,
 )
 
 from music_assistant.controllers.streams.constants import AA_TABLE_ANALYSIS
@@ -368,6 +369,33 @@ async def test_deleted_file_keeps_an_artist_credited_on_another_file(mass: Music
 
     stored = await mass.music.tracks.get_library_item(kept.item_id)
     assert [x.artist.name for x in stored.credits] == ["Rachmaninoff"]
+
+
+@pytest.mark.parametrize("cleanup", [True, False])
+async def test_the_composer_of_a_work_is_kept(mass: MusicAssistant, cleanup: bool) -> None:
+    """An artist without files of their own is kept as the composer of a work."""
+    provider, _ = _create_provider()
+    provider.mass = mass
+    provider._identifications = AsyncMock()
+    own = await mass.music.tracks.add_item_to_library(_fs_track("Elgar", "Elgar"))
+    work = await mass.music.works.add_item_to_library(
+        Work(
+            item_id="enigma",
+            provider="works",
+            name="Enigma Variations",
+            provider_mappings=set(),
+            composers=UniqueList([own.artists[0]]),
+        )
+    )
+
+    if cleanup:
+        await mass.music.tracks.remove_item_from_library(own.item_id)
+        await provider._process_orphaned_albums_and_artists()
+    else:
+        await provider._process_deletions({_fs_track("Elgar", "Elgar").item_id})
+
+    stored = await mass.music.works.get_library_item(work.item_id)
+    assert [x.name for x in stored.composers] == ["Elgar"]
 
 
 async def test_get_album_of_a_removed_folder_is_not_found(

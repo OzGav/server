@@ -116,6 +116,12 @@ SORT_FIELD_DEFINITIONS: Final[dict[SortField, SortOptionInfo]] = {
         supports_direction=False,
         label_key="original",
     ),
+    SortField.COMPOSER: SortOptionInfo(
+        field=SortField.COMPOSER,
+        supports_direction=True,
+        default_direction=SortDirection.ASC,
+        label_key="composer",
+    ),
 }
 
 # the sort fields every library listing offers, the listing default first
@@ -145,6 +151,13 @@ def _library_sort_options(*own_fields: SortField) -> tuple[SortOptionInfo, ...]:
     )
 
 
+# works sort on the year they were composed, in chronological order
+_YEAR_COMPOSED: Final[SortOptionInfo] = replace(
+    SORT_FIELD_DEFINITIONS[SortField.YEAR],
+    default_direction=SortDirection.ASC,
+    label_key="year_composed",
+)
+
 # the sort options of the library listings, the first one being the listing's default
 _LIBRARY_LISTING_SORT_OPTIONS: Final[dict[ListingType, tuple[SortOptionInfo, ...]]] = {
     ListingType.LIBRARY_ARTISTS: _library_sort_options(),
@@ -155,6 +168,8 @@ _LIBRARY_LISTING_SORT_OPTIONS: Final[dict[ListingType, tuple[SortOptionInfo, ...
     ListingType.LIBRARY_AUDIOBOOKS: _library_sort_options(SortField.DURATION),
     ListingType.LIBRARY_PODCASTS: _library_sort_options(),
     ListingType.LIBRARY_GENRES: _library_sort_options(),
+    # works are not played themselves, so they leave out the shared library fields
+    ListingType.LIBRARY_WORKS: _sort_options(SortField.COMPOSER, SortField.NAME, _YEAR_COMPOSED),
 }
 
 # the sort options each listing offers, the first one being the listing's default; the models
@@ -229,6 +244,7 @@ LIBRARY_LISTINGS: Final[dict[MediaType, ListingType]] = {
     MediaType.AUDIOBOOK: ListingType.LIBRARY_AUDIOBOOKS,
     MediaType.PODCAST: ListingType.LIBRARY_PODCASTS,
     MediaType.GENRE: ListingType.LIBRARY_GENRES,
+    MediaType.WORK: ListingType.LIBRARY_WORKS,
 }
 
 # the sort fields the library listing of each media type offers, the listing default first
@@ -246,3 +262,15 @@ def get_default_direction(field: SortField) -> SortDirection:
     :return: The field's default direction, ASC for fields without one.
     """
     return SORT_FIELD_DEFINITIONS[field].default_direction or SortDirection.ASC
+
+
+def get_listing_default_direction(listing: ListingType, field: SortField) -> SortDirection:
+    """
+    Get the default sort direction of a field in a listing.
+
+    :param listing: The listing being sorted.
+    :param field: The sort field.
+    :return: The listing's default direction for the field, else the field's own default.
+    """
+    option = next((x for x in LISTING_SORT_OPTIONS[listing] if x.field == field), None)
+    return (option and option.default_direction) or get_default_direction(field)

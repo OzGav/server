@@ -24,6 +24,7 @@ from music_assistant_models.media_items import (
     PodcastEpisode,
     Radio,
     Track,
+    Work,
 )
 
 from music_assistant.controllers.music.listing import (
@@ -47,6 +48,7 @@ LISTING_ITEM_TYPES: dict[ListingType, type[MediaItem | BrowseFolder]] = {
     ListingType.LIBRARY_AUDIOBOOKS: Audiobook,
     ListingType.LIBRARY_PODCASTS: Podcast,
     ListingType.LIBRARY_GENRES: Genre,
+    ListingType.LIBRARY_WORKS: Work,
     ListingType.ALBUM_TRACKS: Track,
     ListingType.ARTIST_ALBUMS: Album,
     ListingType.ARTIST_TRACKS: Track,
