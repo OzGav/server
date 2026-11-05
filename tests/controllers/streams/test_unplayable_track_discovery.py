@@ -20,6 +20,7 @@ from music_assistant_models.enums import (
     MediaType,
     ProviderFeature,
     ProviderType,
+    RecordingSource,
     StreamType,
 )
 from music_assistant_models.errors import InvalidDataError, MediaNotFoundError
@@ -452,18 +453,17 @@ def _musicbrainz_links_to_spotify(
     :return: The MusicBrainz provider double.
     """
     musicbrainz = MagicMock()
-    musicbrainz.resolve_recording = AsyncMock(
-        return_value=MusicBrainzRecording(
-            id="11111111-1111-1111-1111-111111111111",
-            title="Song",
-            relations=[
-                MusicBrainzRelation(
-                    type="streaming",
-                    url=MusicBrainzUrl(resource=f"https://open.spotify.com/track/{LINKED_ID}"),
-                )
-            ],
-        )
+    recording = MusicBrainzRecording(
+        id="11111111-1111-1111-1111-111111111111",
+        title="Song",
+        relations=[
+            MusicBrainzRelation(
+                type="streaming",
+                url=MusicBrainzUrl(resource=f"https://open.spotify.com/track/{LINKED_ID}"),
+            )
+        ],
     )
+    musicbrainz.resolve_recording = AsyncMock(return_value=(recording, RecordingSource.URL))
     providers = {provider.instance_id: provider for provider in mass.providers}
     mass.get_provider.side_effect = lambda instance, **_kwargs: (
         musicbrainz if instance == "musicbrainz" else providers.get(instance)

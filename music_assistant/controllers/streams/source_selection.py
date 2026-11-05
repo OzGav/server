@@ -618,12 +618,13 @@ class SourceSelection:
             return {}
         try:
             async with asyncio.timeout(timeout):
-                recording = await musicbrainz.resolve_recording(track, aggregate_only=True)
+                resolved = await musicbrainz.resolve_recording(track, aggregate_only=True)
         except (MusicAssistantError, aiohttp.ClientError, TimeoutError) as err:
             self.logger.debug("Track %s not linked through MusicBrainz: %s", track.name, err)
             return {}
-        if recording is None:
+        if resolved is None:
             return {}
+        recording = resolved[0]
         mappings = await provider_mappings_from_urls(
             self.mass, relation_urls(recording.relations), MediaType.TRACK, exclude_domains=set()
         )

@@ -146,6 +146,7 @@ class Rig:
         self.provider.mass = mass
         self.provider.logger = Mock()
         self.provider._api_client = self.client
+        self.provider._logged_hints = set()
         self.mirror = AsyncMock(side_effect=self._unexpected_request)
         self.client._request = self.mirror  # type: ignore[method-assign]
         self.proxy = Mock(active=True, aggregate=AsyncMock(return_value=None))
@@ -271,9 +272,9 @@ async def test_track_by_isrc_from_the_answer(rig: Rig) -> None:
     rig.answer("track-by-isrc.json")
     _, track = ITEMS["track-by-isrc.json"]
     assert isinstance(track, Track)
-    recording = await rig.provider.resolve_recording(track, aggregate_only=True)
-    assert recording is not None
-    assert recording.id == RECORDING_ID
+    resolved = await rig.provider.resolve_recording(track, aggregate_only=True)
+    assert resolved is not None
+    assert resolved[0].id == RECORDING_ID
     rig.mirror.assert_not_awaited()
 
 
