@@ -51,6 +51,7 @@ from music_assistant.constants import (
     DB_TABLE_ALBUM_TRACKS,
     DB_TABLE_ARTISTS,
     DB_TABLE_AUDIOBOOK_ARTISTS,
+    DB_TABLE_EXTERNAL_ID_LOOKUP,
     DB_TABLE_PROVIDER_MAPPINGS,
     DB_TABLE_TRACK_ARTISTS,
     DB_TABLE_TRACK_CREDITS,
@@ -85,6 +86,7 @@ from music_assistant.helpers.compare import (
 )
 from music_assistant.helpers.database import UNSET
 from music_assistant.helpers.external_ids import (
+    external_id_lookup_values,
     external_item_id,
     normalize_external_ids,
 )
@@ -1732,6 +1734,19 @@ class ArtistsController(MediaControllerBase[Artist]):
         :param mbid: The MusicBrainz artist id.
         :return: The library id the given artist is found under after the merge.
         """
+        if not await self.mass.music.database.get_rows_from_query(
+            f"SELECT 1 FROM {DB_TABLE_EXTERNAL_ID_LOOKUP} WHERE media_type = :media_type "
+            "AND external_id_type = :external_id_type AND external_id IN :external_ids "
+            "AND item_id != :artist_id",
+            {
+                "media_type": self.media_type.value,
+                "external_id_type": str(ExternalID.MB_ARTIST),
+                "external_ids": external_id_lookup_values(ExternalID.MB_ARTIST, mbid),
+                "artist_id": artist_id,
+            },
+            limit=1,
+        ):
+            return artist_id
         artist_types = {
             int(item.item_id): item.artist_type
             for item in await self.get_library_items_by_external_id(
@@ -1769,8 +1784,8 @@ class ArtistsController(MediaControllerBase[Artist]):
         Return the library ID of the given artist, adding it to the library when needed.
 
         An artist already in the library, found by its provider id or matched by its ids or
-        name, only gains the provider mappings and the types of external ids it lacks, and is
-        never overwritten.
+        name, only gains the provider mappings, the types of external ids and the period it
+        lacks, and is never overwritten.
 
         :param artist: The artist as credited on an album or track.
         """
@@ -2532,7 +2547,7 @@ class ArtistsController(MediaControllerBase[Artist]):
         )
 
     async def _add_new_artist_ids(self, db_artist: Artist, artist: Artist | ItemMapping) -> None:
-        """Add the provider mappings and external id types a library artist lacks."""
+        """Add the provider mappings, external id types and period a library artist lacks."""
         stored_types = {id_type for id_type, _ in db_artist.external_ids}
         new_ids = {
             (id_type, value)
@@ -2540,9 +2555,15 @@ class ArtistsController(MediaControllerBase[Artist]):
             if id_type not in stored_types
         }
         new_mappings = set(getattr(artist, "provider_mappings", ())) - db_artist.provider_mappings
-        if not new_ids and not new_mappings:
+        new_period = (
+            artist.metadata.period
+            if isinstance(artist, Artist) and not db_artist.metadata.period
+            else None
+        )
+        if not new_ids and not new_mappings and not new_period:
             return
-        # the stored artist itself is the update, so nothing but the new ids changes
+        # the stored artist itself is the update, so nothing but the new details changes
+        db_artist.metadata.period = db_artist.metadata.period or new_period
         db_artist.external_ids.update(new_ids)
         db_artist.provider_mappings.update(new_mappings)
         await self.update_item_in_library(db_artist.item_id, db_artist)

@@ -435,6 +435,18 @@ async def test_as_tagged_adding_to_classical_makes_an_album_classical(
     assert not await _is_classical(mass, album_id)
 
 
+async def test_as_tagged_names_a_classical_genre_the_library_does_not_have(
+    mass: MusicAssistant, genres: GenreController
+) -> None:
+    """A classical genre name counts before the library has a genre for it."""
+    await _set_as_is(mass, True)
+    await genres._scan_genre_mappings()
+
+    assert await _all_genre_names(genres) == set()
+    assert await genres.names_classical_genre(["Rock", "Klassik"])
+    assert not await genres.names_classical_genre(["Rock"])
+
+
 async def test_as_tagged_an_excluded_genre_is_not_classical(
     mass: MusicAssistant, genres: GenreController
 ) -> None:
@@ -445,8 +457,10 @@ async def test_as_tagged_an_excluded_genre_is_not_classical(
     baroque = await _genre_by_name(genres, "Baroque")
 
     await genres.remove_item_from_library(baroque.item_id)
+    genres._sync_lookup_cache.clear()
 
     assert not await _is_classical(mass, album_id)
+    assert not await genres.names_classical_genre(["Baroque"])
 
 
 async def test_with_the_catalog_a_genre_of_your_own_is_not_classical(

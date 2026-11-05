@@ -2038,7 +2038,7 @@ class TracksController(MediaControllerBase[Track]):
                 "search_sort_name": create_safe_string(item.sort_name or "", True, True),
                 "timestamp_added": int(item.date_added.timestamp()) if item.date_added else UNSET,
                 "classical_tag": bool(item.metadata.classical_tag),
-                "work_id": await self.mass.music.works.get_library_work_id(item.work)
+                "work_id": await self.mass.music.works.get_or_add_library_work_id(item.work)
                 if item.work
                 else None,
                 "movement_number": item.movement_number,
@@ -2081,6 +2081,12 @@ class TracksController(MediaControllerBase[Track]):
         metadata = update.metadata if overwrite else cur_item.metadata.update(update.metadata)
         metadata.lrc_lyrics = normalize_lrc_lyrics(
             metadata.lrc_lyrics or extract_lrc_lyrics(metadata.lyrics)
+        )
+        update_ids = {(x.provider_instance, x.item_id) for x in update.provider_mappings}
+        # an update from the only provider item the track is known by has its complete credits,
+        # so they replace the stored ones, while a second file of the recording adds to them
+        replace_credits = bool(update_ids) and all(
+            (x.provider_instance, x.item_id) in update_ids for x in cur_item.provider_mappings
         )
         cur_item.external_ids.update(update.external_ids)
         name = update.name if overwrite else cur_item.name
@@ -2127,7 +2133,11 @@ class TracksController(MediaControllerBase[Track]):
             db_id, artists, overwrite=overwrite, resolved_artists=resolved_artists
         )
         await self._set_credits(
-            db_id, update.credits, overwrite=overwrite, resolved_artists=resolved_artists
+            db_id,
+            update.credits,
+            overwrite=overwrite,
+            replace=replace_credits,
+            resolved_artists=resolved_artists,
         )
         # update/set track album
         if update.album and set_album:
@@ -2170,7 +2180,9 @@ class TracksController(MediaControllerBase[Track]):
         """Return the work id and the movement columns of a library track after an update."""
         cur_work_id = int(cur_item.work.item_id) if cur_item.work else None
         new_work_id = (
-            await self.mass.music.works.get_library_work_id(update.work) if update.work else None
+            await self.mass.music.works.get_or_add_library_work_id(update.work)
+            if update.work
+            else None
         )
         # like the artists, a source without a work or movement keeps the stored one
         preferred, fallback = (update, cur_item) if overwrite else (cur_item, update)
@@ -2410,19 +2422,20 @@ class TracksController(MediaControllerBase[Track]):
         db_id: int,
         item_credits: Iterable[Credit],
         overwrite: bool = False,
+        replace: bool = False,
         resolved_artists: dict[tuple[str, str], int] | None = None,
     ) -> None:
-        """Store the credits of a track other than its main artists, replaced on overwrite."""
+        """Store the credits of a track other than its main artists, replaced on request."""
         resolved = {} if resolved_artists is None else resolved_artists
         rows = [
-            (credit, await self._get_library_artist_id(credit.artist, resolved))
+            (credit, await self._get_credit_artist_id(credit.artist, resolved))
             for credit in item_credits
             if credit.role != ArtistRole.MAIN_ARTIST
         ]
         if not rows:
             # a source without credits keeps the stored ones, like an empty artists list does
             return
-        if overwrite:
+        if overwrite or replace:
             await self.mass.music.database.execute_write(
                 f"DELETE FROM {DB_TABLE_TRACK_CREDITS} WHERE track_id = :db_id",
                 {"db_id": db_id},
@@ -2440,6 +2453,16 @@ class TracksController(MediaControllerBase[Track]):
                     "position": credit.position,
                 },
             )
+
+    async def _get_credit_artist_id(
+        self, artist: Artist | ItemMapping, resolved_artists: dict[tuple[str, str], int]
+    ) -> int:
+        """Return the library ID of a credited artist, merging library artists with its MBID."""
+        artist_id = await self._get_library_artist_id(artist, resolved_artists)
+        if mbid := artist.mbid:
+            artist_id = await self.mass.music.artists.merge_library_artists_by_mbid(artist_id, mbid)
+            resolved_artists[artist.provider, artist.item_id] = artist_id
+        return artist_id
 
     @staticmethod
     def _library_filter_parts(explicit: bool | None) -> list[str]:

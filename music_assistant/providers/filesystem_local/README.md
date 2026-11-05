@@ -35,6 +35,24 @@ file marks it available again, also when the file itself did not change.
 A `.lrc` file with the same name as a music file gives the track its synced lyrics, ahead of
 synced lyrics in the tags. Adding, changing or removing one reads its track again.
 
+## Classical files
+
+A file counts as classical when it has the classical tag, when one of its genres belongs to
+Classical, or when the title of its work contains a classical form such as symphony, or a catalogue
+number such as BWV 1068. Only classical files get credits and a work. Picard also writes these tags
+for pop music, so they are ignored for other files.
+
+The credits come from the composer, conductor, performer, lyricist and arranger tags. A track gets
+a work when the file has a work tag with one MusicBrainz work id. If the file has several work ids,
+they are kept on the track and no work is chosen. The movement comes from the movement tags, or from
+a title such as "Symphony No. 5: I. Allegro" when a classical file has no movement tags.
+
+A composer without a period gets one, such as Baroque, from the genres in their `artist.nfo`, then
+in `album.nfo`, then in the file.
+
+The first sync after an upgrade reads all audio files once more to find these details. CUE sheets
+and playlists are not read again.
+
 ## When tags are missing
 
 What the tags say always wins. A gap is filled from the album as a whole, never from one file
