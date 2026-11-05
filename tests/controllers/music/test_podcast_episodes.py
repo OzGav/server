@@ -437,7 +437,7 @@ async def test_refreshing_a_podcast_lists_its_episodes_past_every_cache(
         podcast = await mass.music.podcasts.add_item_to_library(podcast)
     with (
         _with_provider(mass, provider),
-        patch.object(mass.metadata, "update_metadata", AsyncMock()),
+        patch.object(mass.metadata, "rebuild_metadata", AsyncMock()),
     ):
         await mass.music.podcasts.episodes(podcast.item_id, podcast.provider)
         provider.episodes = _episodes(3)
