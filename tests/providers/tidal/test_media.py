@@ -202,7 +202,8 @@ async def test_get_album(
 
     assert album.item_id == "1"
     provider_mock.api.get_jsonapi.assert_called_with(
-        "albums/1", include=["artists", "coverArt", "genres"]
+        "albums/1",
+        include=["artists", "coverArt", "genres", "items", "items.genres", "items.credits.artist"],
     )
     mock_parse_album.assert_called_once_with(provider_mock, doc, doc.data)
 
@@ -216,7 +217,15 @@ async def test_get_track(media_manager: TidalMediaManager, provider_mock: Mock) 
     assert track.item_id == "58756128"
     provider_mock.api.get_jsonapi.assert_called_once_with(
         "tracks/58756128",
-        include=["artists", "albums", "albums.coverArt", "genres", "credits", "lyrics"],
+        include=[
+            "artists",
+            "albums",
+            "albums.coverArt",
+            "genres",
+            "credits",
+            "credits.artist",
+            "lyrics",
+        ],
     )
     provider_mock.api.get.assert_not_called()
 
