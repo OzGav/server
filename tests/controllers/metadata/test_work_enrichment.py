@@ -12,7 +12,7 @@ from uuid import uuid4
 
 import pytest
 from music_assistant_models.enums import ArtistEntityType, ArtistRole, ExternalID, Period, WorkType
-from music_assistant_models.errors import InvalidDataError
+from music_assistant_models.errors import InvalidDataError, MediaNotFoundError
 from music_assistant_models.media_items import (
     Artist,
     Credit,
@@ -294,6 +294,13 @@ async def _add_symphony_5(
     )
     track = await _add_track(mass, work, [movement.id], credit)
     return work, track, _controller(mass, [symphony, movement], artists)
+
+
+async def _track_work(mass: MusicAssistant, track: Track) -> tuple[Track, Work]:
+    """Return a library track as stored, with the library work it is on."""
+    stored = await mass.music.tracks.get_library_item(track.item_id)
+    assert stored.work is not None
+    return stored, await mass.music.works.get_library_item(stored.work.item_id)
 
 
 # --------------------------------------------------------------------------- #
@@ -1122,12 +1129,16 @@ async def test_a_work_refreshed_by_hand_asks_musicbrainz_again(mass: MusicAssist
     assert all(bypassed)
 
 
-async def test_work_merged_on_musicbrainz_takes_the_new_id(mass: MusicAssistant) -> None:
-    """A work whose id MusicBrainz answers with another work takes that id."""
+async def test_work_merged_on_musicbrainz_takes_the_new_id_and_joins_its_holder(
+    mass: MusicAssistant,
+) -> None:
+    """A work whose id MusicBrainz answers with another work takes that id and joins its holder."""
     token = _token()
     new = MusicBrainzWork(id=str(uuid4()), title=f"Ave Maria {token}")
     old_id = str(uuid4())
     merged = await _add_work(mass, f"Ave Maria {token}", mbid=old_id)
+    track = await _add_track(mass, merged, [old_id])
+    holder = await _add_work(mass, f"Ave Maria (holder) {token}", mbid=new.id)
     ctrl = _controller(mass, [new])
     cast("AsyncMock", ctrl.musicbrainz.get_work_details).side_effect = (  # type: ignore[union-attr]
         lambda work_id: new if work_id in (old_id, new.id) else None
@@ -1136,6 +1147,44 @@ async def test_work_merged_on_musicbrainz_takes_the_new_id(mass: MusicAssistant)
     stored = await _reload(ctrl, merged)
 
     assert stored.mbid == new.id
+    holders = await mass.music.works.get_library_items_by_external_id(
+        new.id, ExternalID.MB_WORK, limit=None
+    )
+    assert [x.item_id for x in holders] == [stored.item_id]
     assert not await mass.music.works.get_library_items_by_external_id(
         old_id, ExternalID.MB_WORK, limit=None
     )
+    # the work with the track survives
+    assert stored.item_id == merged.item_id
+    with pytest.raises(MediaNotFoundError):
+        await mass.music.works.get_library_item(holder.item_id)
+    assert (await _track_work(mass, track))[1].item_id == merged.item_id
+
+
+async def test_work_with_fewer_tracks_is_merged_into_its_holder(mass: MusicAssistant) -> None:
+    """A refreshed work that joins a work with more tracks gives way to it."""
+    token = _token()
+    mb_work = MusicBrainzWork(id=str(uuid4()), title=f"Ave Maria {token}", type="Motet")
+    holder = await _add_work(mass, f"Ave Maria (holder) {token}", mbid=mb_work.id)
+    for _ in range(2):
+        await _add_track(mass, holder, [mb_work.id])
+    # its id is one MusicBrainz merged into the holder's
+    merged = await _add_work(mass, f"Ave Maria {token}", mbid=str(uuid4()))
+    track = await _add_track(mass, merged, [cast("str", merged.mbid)])
+    ctrl = _controller(mass, [mb_work])
+    cast("AsyncMock", ctrl.musicbrainz.get_work_details).side_effect = (  # type: ignore[union-attr]
+        lambda _: mb_work
+    )
+    given = await mass.music.works.get_library_item(merged.item_id)
+
+    refreshed = await ctrl._link_work_to_musicbrainz(given, reload=True)
+
+    # the link run reads off the work it passed in that the lookup succeeded
+    assert given.metadata.last_musicbrainz_lookup
+    assert (refreshed.item_id, refreshed.mbid) == (holder.item_id, mb_work.id)
+    stored = await mass.music.works.get_library_item(holder.item_id)
+    assert (stored.name, stored.work_type) == (mb_work.title, WorkType.MOTET)
+    assert stored.metadata.last_musicbrainz_lookup
+    assert (await _track_work(mass, track))[1].item_id == holder.item_id
+    with pytest.raises(MediaNotFoundError):
+        await mass.music.works.get_library_item(merged.item_id)
