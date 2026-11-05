@@ -120,7 +120,7 @@ analogous to how the Player Controller pairs runtime state with the wire `Player
   being started needs the source slot they hold.
 - **Shuffle is a queue setting; only the media's own order overrides it.** Shuffle stays as the
   user left it across everything they play, except when the media carries an order of its own:
-  starting an album, podcast, podcast episode, audiobook or radio station
+  starting an album, work, podcast, podcast episode, audiobook or radio station
   (`ORDERED_MEDIA_TYPES`) with *play* or *replace* switches shuffle off, because those are
   sequenced content, or a single endless stream for a radio station, rather than a pool of tracks.
   An artist counts as sequenced too when it plays its albums under an album order. Top tracks, an
