@@ -158,8 +158,8 @@ def test_every_legacy_key_maps_to_a_defined_field() -> None:
         assert key.endswith("_desc") == (direction == SortDirection.DESC), key
 
 
-# the composer sort field came after the legacy keys and has none
-TYPED_ONLY_FIELDS = {SortField.COMPOSER}
+# the classical sort fields came after the legacy keys and have none
+TYPED_ONLY_FIELDS = {SortField.COMPOSER, SortField.RECORDING_COUNT, SortField.WORK_COUNT}
 
 
 def test_legacy_keys_cover_every_offered_field(mass: MusicAssistant) -> None:
@@ -211,11 +211,52 @@ def test_sort_options_command_rejects_a_listing_without_a_row(mass: MusicAssista
         mass.music.sort_options(ListingType.BROWSE)
 
 
-def test_sort_options_command_serves_the_works_listing(mass: MusicAssistant) -> None:
-    """Works sort on the composer by default, else on the title or the year composed."""
-    options = mass.music.sort_options(ListingType.LIBRARY_WORKS)
-    assert [x.field for x in options] == [SortField.COMPOSER, SortField.NAME, SortField.YEAR]
-    assert options[-1].label_key == "year_composed"
+def test_sort_options_command_serves_the_works_and_classical_listings(
+    mass: MusicAssistant,
+) -> None:
+    """
+    The works and each classical browse listing offer their own fields, the default first.
+
+    Works sort on the composer by default, else on the title or the year composed.
+    """
+    expected = {
+        ListingType.LIBRARY_WORKS: [SortField.COMPOSER, SortField.NAME, SortField.YEAR],
+        ListingType.CLASSICAL_COMPOSERS: [
+            SortField.SORT_NAME,
+            SortField.NAME,
+            SortField.WORK_COUNT,
+        ],
+        ListingType.CLASSICAL_PERFORMERS: [SortField.NAME, SortField.RECORDING_COUNT],
+        ListingType.CLASSICAL_WORKS: [
+            SortField.COMPOSER,
+            SortField.NAME,
+            SortField.YEAR,
+            SortField.RECORDING_COUNT,
+        ],
+        ListingType.CLASSICAL_OTHER_TRACKS: [
+            SortField.NAME,
+            SortField.YEAR,
+            SortField.TIMESTAMP_ADDED,
+        ],
+    }
+    for listing, fields in expected.items():
+        assert [option.field for option in mass.music.sort_options(listing)] == fields
+
+
+@pytest.mark.parametrize(
+    ("listing", "label_key"),
+    [
+        (ListingType.LIBRARY_WORKS, "year_composed"),
+        (ListingType.CLASSICAL_WORKS, "year_composed"),
+        (ListingType.CLASSICAL_OTHER_TRACKS, "year"),
+    ],
+)
+def test_works_name_their_year_sort_year_composed(listing: ListingType, label_key: str) -> None:
+    """Works sort on the year composed; other tracks on the year of their album."""
+    year = next(
+        option for option in LISTING_SORT_OPTIONS[listing] if option.field == SortField.YEAR
+    )
+    assert year.label_key == label_key
 
 
 def test_library_sort_options_hold_the_listing_specific_fields() -> None:

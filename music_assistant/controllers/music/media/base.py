@@ -91,12 +91,12 @@ from music_assistant.controllers.music.helpers import (
     ResumePoint,
     instrument_label,
     mappings_within_sources,
-    preferred_thumb,
+    preferred_image,
     provider_mappings_from_urls,
     search_name_match_clause,
     select_resume_point,
     sibling_instance_mappings,
-    usable_thumb,
+    usable_image,
 )
 from music_assistant.controllers.music.library_search import (
     FUZZY_ARTIST_ITEM_LIMIT,
@@ -831,6 +831,38 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
                 f"Sort field {sort_field.value} is not supported for {self.media_type.value}"
             )
         return sort_field, sort_direction
+
+    @final
+    def visible_library_clause(self, query_params: dict[str, Any]) -> str:
+        """
+        Return the SQL condition that keeps the library items the calling user sees in listings.
+
+        These are the items in the library of a music source the user may see, as listed by
+        `library_items`. For callers that build their own query on this media type's table.
+
+        :param query_params: Query params dict; the condition's bound params are added to it.
+        """
+        return self._provider_filter_clause(
+            query_params, self._ensure_provider_filter(None), in_library_only=True
+        )
+
+    @final
+    def favorite_filter_clause(self, query_params: dict[str, Any], favorite: bool) -> str:
+        """
+        Return the SQL clause that restricts items to the calling user's likes or dislikes.
+
+        :param query_params: Query params dict; the clause's bound params are added to it.
+        :param favorite: True to match the user's likes, False to match their dislikes.
+        """
+        query_params["favorite_user_id"] = self._favorite_user_id()
+        query_params["favorite_media_type"] = self.media_type.value
+        query_params["favorite"] = favorite
+        # the user's set is small next to the table, so drive the query from it
+        return (
+            f"{self.db_table}.item_id IN (SELECT item_id FROM {DB_TABLE_FAVORITES} "
+            "WHERE user_id = :favorite_user_id AND media_type = :favorite_media_type "
+            "AND favorite = :favorite)"
+        )
 
     async def iter_library_items(
         self,
@@ -3091,24 +3123,6 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
         )
 
     @final
-    def _favorite_filter_clause(self, query_params: dict[str, Any], favorite: bool) -> str:
-        """
-        Return the SQL clause that restricts items to the calling user's likes or dislikes.
-
-        :param query_params: Query params dict; the clause's bound params are added to it.
-        :param favorite: True to match the user's likes, False to match their dislikes.
-        """
-        query_params["favorite_user_id"] = self._favorite_user_id()
-        query_params["favorite_media_type"] = self.media_type.value
-        query_params["favorite"] = favorite
-        # the user's set is small next to the table, so drive the query from it
-        return (
-            f"{self.db_table}.item_id IN (SELECT item_id FROM {DB_TABLE_FAVORITES} "
-            "WHERE user_id = :favorite_user_id AND media_type = :favorite_media_type "
-            "AND favorite = :favorite)"
-        )
-
-    @final
     def _favorite_sort_sql(self, direction: SortDirection | None) -> str:
         """Return the ORDER BY clause for a sort on the calling user's favorite moment."""
         timestamp = (
@@ -3495,7 +3509,7 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
             query_parts.append(self._search_filter_clause(search, query_params))
         # handle favorite filter
         if favorite is not None:
-            query_parts.append(self._favorite_filter_clause(query_params, favorite))
+            query_parts.append(self.favorite_filter_clause(query_params, favorite))
         # handle played_only filter
         if played_only:
             query_parts.append(f"{self.db_table}.last_played > 0")
@@ -3772,7 +3786,7 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
             db_row_dict["track_number"] = track_album["track_number"]
             # Track.image prefers this album thumb; it stays out of the track's own images,
             # which get stored with the track
-            if album_thumb := preferred_thumb(track_album.get("images"), hidden_sources):
+            if album_thumb := preferred_image(track_album.get("images"), hidden_sources):
                 # copy album image to itemmapping single image (on the track)
                 db_row_dict["image"] = album_thumb
                 # also set image on the album dict for ItemMapping compatibility
@@ -4367,7 +4381,7 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
         :param images: The stored (raw) images.
         :param hidden_sources: Music sources hidden from the viewer.
         """
-        if not (image := preferred_thumb(images, hidden_sources)):
+        if not (image := preferred_image(images, hidden_sources)):
             return None
         return MediaItemImage(
             type=ImageType.THUMB,
@@ -4402,7 +4416,7 @@ class MediaControllerBase[ItemCls: "MediaItemType"](metaclass=ABCMeta):
         thumbs = [
             self._summary_thumb([thumb], hidden_sources)
             for images in metadata.get("covers") or []
-            if (thumb := usable_thumb(images, hidden_sources))
+            if (thumb := usable_image(images, hidden_sources))
         ]
         return MediaCollectionMetadata(
             images=UniqueList(thumb for thumb in thumbs if thumb) or None,

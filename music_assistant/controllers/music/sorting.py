@@ -122,6 +122,18 @@ SORT_FIELD_DEFINITIONS: Final[dict[SortField, SortOptionInfo]] = {
         default_direction=SortDirection.ASC,
         label_key="composer",
     ),
+    SortField.RECORDING_COUNT: SortOptionInfo(
+        field=SortField.RECORDING_COUNT,
+        supports_direction=True,
+        default_direction=SortDirection.DESC,
+        label_key="recording_count",
+    ),
+    SortField.WORK_COUNT: SortOptionInfo(
+        field=SortField.WORK_COUNT,
+        supports_direction=True,
+        default_direction=SortDirection.DESC,
+        label_key="work_count",
+    ),
 }
 
 # the sort fields every library listing offers, the listing default first
@@ -151,12 +163,13 @@ def _library_sort_options(*own_fields: SortField) -> tuple[SortOptionInfo, ...]:
     )
 
 
-# works sort on the year they were composed, in chronological order
-_YEAR_COMPOSED: Final[SortOptionInfo] = replace(
-    SORT_FIELD_DEFINITIONS[SortField.YEAR],
-    default_direction=SortDirection.ASC,
-    label_key="year_composed",
+# classical listings keep their years in chronological order
+_OLDEST_YEAR_FIRST: Final[SortOptionInfo] = replace(
+    SORT_FIELD_DEFINITIONS[SortField.YEAR], default_direction=SortDirection.ASC
 )
+
+# works sort on the year they were composed
+_YEAR_COMPOSED: Final[SortOptionInfo] = replace(_OLDEST_YEAR_FIRST, label_key="year_composed")
 
 # the sort options of the library listings, the first one being the listing's default
 _LIBRARY_LISTING_SORT_OPTIONS: Final[dict[ListingType, tuple[SortOptionInfo, ...]]] = {
@@ -232,6 +245,17 @@ LISTING_SORT_OPTIONS: Final[dict[ListingType, tuple[SortOptionInfo, ...]]] = {
     ListingType.GENRE_ALBUMS: _LIBRARY_LISTING_SORT_OPTIONS[ListingType.LIBRARY_ALBUMS],
     # the order of the folder
     ListingType.BROWSE: _sort_options(SortField.ORIGINAL, SortField.NAME),
+    ListingType.CLASSICAL_COMPOSERS: _sort_options(
+        SortField.SORT_NAME, SortField.NAME, SortField.WORK_COUNT
+    ),
+    ListingType.CLASSICAL_PERFORMERS: _sort_options(SortField.NAME, SortField.RECORDING_COUNT),
+    ListingType.CLASSICAL_WORKS: _sort_options(
+        SortField.COMPOSER, SortField.NAME, _YEAR_COMPOSED, SortField.RECORDING_COUNT
+    ),
+    # the year of the album a track is listed with
+    ListingType.CLASSICAL_OTHER_TRACKS: _sort_options(
+        SortField.NAME, _OLDEST_YEAR_FIRST, SortField.TIMESTAMP_ADDED
+    ),
 }
 
 # the library listing of each media type

@@ -19,7 +19,7 @@ from music_assistant.controllers.music.helpers import (
     instrument_label,
     merge_metadata,
     metadata_for_update,
-    preferred_thumb,
+    preferred_image,
 )
 
 
@@ -33,45 +33,45 @@ def _image(provider: str, image_type: str = "thumb", remote: bool = False) -> di
     }
 
 
-async def test_preferred_thumb_skips_the_artwork_of_a_hidden_source() -> None:
+async def test_preferred_image_skips_the_artwork_of_a_hidden_source() -> None:
     """A user is shown the artwork of their own source, not of one hidden from them."""
     await set_global_cache_values({"available_providers": {"sonic_a", "sonic_b"}})
     images = [_image("sonic_b"), _image("sonic_a")]
-    assert preferred_thumb(images, {"sonic_b"}) == _image("sonic_a")
-    assert preferred_thumb(images, {"sonic_a"}) == _image("sonic_b")
+    assert preferred_image(images, {"sonic_b"}) == _image("sonic_a")
+    assert preferred_image(images, {"sonic_a"}) == _image("sonic_b")
 
 
-async def test_preferred_thumb_keeps_a_remotely_accessible_image_of_a_hidden_source() -> None:
+async def test_preferred_image_keeps_a_remotely_accessible_image_of_a_hidden_source() -> None:
     """A remotely accessible image needs no provider to resolve it, so it can be shown."""
     await set_global_cache_values({"available_providers": {"sonic_a", "sonic_b"}})
     remote = _image("sonic_b", remote=True)
-    assert preferred_thumb([remote, _image("sonic_a")], {"sonic_b"}) == remote
+    assert preferred_image([remote, _image("sonic_a")], {"sonic_b"}) == remote
 
 
-async def test_preferred_thumb_skips_the_artwork_of_an_unloaded_provider() -> None:
+async def test_preferred_image_skips_the_artwork_of_an_unloaded_provider() -> None:
     """Artwork of a provider that is not loaded can not be resolved, so it is passed over."""
     await set_global_cache_values({"available_providers": {"sonic_a"}})
     images = [_image("sonic_b"), _image("sonic_a")]
-    assert preferred_thumb(images, set()) == _image("sonic_a")
+    assert preferred_image(images, set()) == _image("sonic_a")
 
 
-def test_preferred_thumb_treats_every_provider_as_loaded_without_a_cache() -> None:
+def test_preferred_image_treats_every_provider_as_loaded_without_a_cache() -> None:
     """Without the providers cache every provider counts as loaded, like MediaItem.available."""
     images = [_image("sonic_b"), _image("sonic_a")]
-    assert preferred_thumb(images, set()) == _image("sonic_b")
-    assert preferred_thumb(images, {"sonic_b"}) == _image("sonic_a")
+    assert preferred_image(images, set()) == _image("sonic_b")
+    assert preferred_image(images, {"sonic_b"}) == _image("sonic_a")
 
 
-def test_preferred_thumb_falls_back_to_the_first_thumb() -> None:
+def test_preferred_image_falls_back_to_the_first_thumb() -> None:
     """With no thumb the viewer can be shown, the first thumb is returned."""
     images = [_image("sonic_b", image_type="fanart"), _image("sonic_b"), _image("sonic_c")]
-    assert preferred_thumb(images, {"sonic_b", "sonic_c"}) == _image("sonic_b")
+    assert preferred_image(images, {"sonic_b", "sonic_c"}) == _image("sonic_b")
 
 
-def test_preferred_thumb_without_thumbs() -> None:
+def test_preferred_image_without_thumbs() -> None:
     """Images without any thumb (or no images at all) yield no thumb."""
-    assert preferred_thumb([_image("sonic_a", image_type="fanart")], set()) is None
-    assert preferred_thumb(None, set()) is None
+    assert preferred_image([_image("sonic_a", image_type="fanart")], set()) is None
+    assert preferred_image(None, set()) is None
 
 
 def test_merge_metadata_completes_a_partial_life_span() -> None:
