@@ -59,7 +59,7 @@ from .helpers import (
 if TYPE_CHECKING:
     from collections.abc import Collection, Hashable, Sequence
 
-    from music_assistant_models.media_items import Album, WorkMovement
+    from music_assistant_models.media_items import Album, MediaItemType, WorkMovement
 
     from music_assistant import MusicAssistant
     from music_assistant.providers.musicbrainz.models import (
@@ -74,8 +74,8 @@ class WorkEnrichmentMixin:
     MusicBrainz work enrichment for the MetaDataController.
 
     Expects to be mixed with a class providing ``mass``, ``logger``, ``_logged_hints``,
-    ``preferred_language``, ``musicbrainz``, ``_follow_merged_id`` and
-    ``_name_after_musicbrainz``.
+    ``preferred_language``, ``schedule_update_metadata``, ``musicbrainz``,
+    ``_follow_merged_id`` and ``_name_after_musicbrainz``.
     """
 
     if TYPE_CHECKING:
@@ -85,6 +85,8 @@ class WorkEnrichmentMixin:
 
         @property
         def preferred_language(self) -> str: ...  # noqa: D102
+
+        def schedule_update_metadata(self, item: MediaItemType) -> None: ...  # noqa: D102
 
         @property
         def musicbrainz(self) -> MusicbrainzProvider | None: ...  # noqa: D102
@@ -150,6 +152,7 @@ class WorkEnrichmentMixin:
             return work
         works = self.mass.music.works
         first_lookup = reload or not work.metadata.last_musicbrainz_lookup
+        newly_linked = not (reload or work.metadata.last_musicbrainz_lookup)
         hierarchy = await self._musicbrainz_work_hierarchy(
             musicbrainz, work, force_refresh, fetched_works
         )
@@ -215,6 +218,9 @@ class WorkEnrichmentMixin:
         await works.mark_musicbrainz_lookup(int(work.item_id), looked_up)
         # a work replaces the composers of its tracks only once it is marked
         await self.mass.music.tracks.credit_work_composers(int(work.item_id))
+        # a reload is part of a refresh of the work, which updates its metadata itself
+        if newly_linked and work.mbid:
+            self.schedule_update_metadata(work)
         return work
 
     async def _has_other_composers(
