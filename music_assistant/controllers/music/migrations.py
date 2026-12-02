@@ -1473,8 +1473,22 @@ async def migrate_database(  # noqa: C901, PLR0912, PLR0915
         except sqlite3.Error as err:
             logger.warning("Could not reset the checksums of multi-disc album files: %s", err)
 
+    if prev_version == 75:
+        # TEMP(classical): classical test libraries reached 75 before dev's disc subtitle step
+        try:
+            await database.execute(
+                f"ALTER TABLE {DB_TABLE_ALBUM_TRACKS} ADD COLUMN disc_subtitle TEXT"
+            )
+        except Exception as err:
+            if "duplicate column" not in str(err) and "no such table" not in str(err):
+                raise
+
     if prev_version <= 75:
         # Spotify lists its tracks and albums as lossless when it plays them losslessly
+        await _store_lossless_spotify_audio_format(mass, database, logger)
+
+    if prev_version == 76:
+        # TEMP(classical): classical test libraries reached 76 before dev's Spotify lossless step
         await _store_lossless_spotify_audio_format(mass, database, logger)
 
     if prev_version <= 76:
