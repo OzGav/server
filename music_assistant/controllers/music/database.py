@@ -54,6 +54,7 @@ from music_assistant.constants import (
 from music_assistant.controllers.music.constants import DB_SCHEMA_VERSION
 from music_assistant.controllers.music.media.genres import GenreController
 from music_assistant.controllers.music.migrations import (
+    convert_classical_test_library,
     migrate_database,
     move_legacy_audio_analysis,
 )
@@ -254,7 +255,7 @@ class MusicDatabaseSetupMixin:
         update_current_task_progress_text("Database cleanup finished")
         self.logger.debug("Database cleanup done")
 
-    async def _setup_database(self) -> None:
+    async def _setup_database(self) -> None:  # noqa: PLR0915
         """Initialize database."""
         db_path = os.path.join(self.mass.storage_path, "library.db")
         self._database = DatabaseConnection(db_path)
@@ -262,6 +263,8 @@ class MusicDatabaseSetupMixin:
 
         # always create db tables if they don't exist to prevent errors trying to access them later
         await self.__create_database_tables()
+        # TEMP(classical): remove with the function
+        await convert_classical_test_library(self._database)
         try:
             if db_row := await self._database.get_row(DB_TABLE_SETTINGS, {"key": "version"}):
                 prev_version = int(db_row["value"])

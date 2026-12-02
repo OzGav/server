@@ -1473,12 +1473,30 @@ async def migrate_database(  # noqa: C901, PLR0912, PLR0915
         except sqlite3.Error as err:
             logger.warning("Could not reset the checksums of multi-disc album files: %s", err)
 
+    if prev_version == 75:
+        # TEMP(classical): classical test libraries reached 75 before dev's disc subtitle step
+        try:
+            await database.execute(
+                f"ALTER TABLE {DB_TABLE_ALBUM_TRACKS} ADD COLUMN disc_subtitle TEXT"
+            )
+        except Exception as err:
+            if "duplicate column" not in str(err) and "no such table" not in str(err):
+                raise
+
     if prev_version <= 75:
         # Spotify lists its tracks and albums as lossless when it plays them losslessly
         await _store_lossless_spotify_audio_format(mass, database, logger)
 
+    if prev_version == 76:
+        # TEMP(classical): classical test libraries reached 76 before dev's Spotify lossless step
+        await _store_lossless_spotify_audio_format(mass, database, logger)
+
     if prev_version <= 76:
         # the length of each play, so listening time covers tracks outside the library too
+        await _add_play_history_duration(database, logger)
+
+    if prev_version == 77:
+        # TEMP(classical): classical test libraries reached 77 before dev's play history step
         await _add_play_history_duration(database, logger)
 
     if prev_version <= 77:
@@ -2260,6 +2278,32 @@ def _station_radio_metadata(metadata: Any) -> Any:
             image["path"] = f"radio/{path.removeprefix('playlist/')}"
             changed = True
     return serialize_to_json(value) if changed else metadata
+
+
+async def convert_classical_test_library(database: DatabaseConnection) -> None:
+    """
+    Move the periods and movements of a classical test library to where they are stored now.
+
+    :param database: The music library connection.
+    """
+    # TEMP(classical): test libraries have a period column and the movements in the metadata
+    if "period" not in await _table_columns(database, DB_TABLE_ARTISTS):
+        return
+    if "musicbrainz_movements" not in await _table_columns(database, DB_TABLE_WORKS):
+        await database.execute(
+            f"ALTER TABLE {DB_TABLE_WORKS} ADD COLUMN musicbrainz_movements json"
+        )
+    await database.execute(
+        f"UPDATE {DB_TABLE_WORKS} SET metadata = json_remove(metadata, '$.movements'), "
+        "musicbrainz_movements = CASE WHEN json_array_length(metadata, '$.movements') > 0 "
+        "THEN json_extract(metadata, '$.movements') END WHERE json_valid(metadata)"
+    )
+    await database.execute(
+        f"UPDATE {DB_TABLE_ARTISTS} SET metadata = json_set(metadata, '$.period', period) "
+        "WHERE period IS NOT NULL AND json_valid(metadata)"
+    )
+    await database.execute(f"ALTER TABLE {DB_TABLE_ARTISTS} DROP COLUMN period")
+    await database.commit()
 
 
 async def _table_columns(database: DatabaseConnection, table: str) -> set[str]:
