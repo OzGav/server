@@ -77,6 +77,7 @@ from music_assistant.constants import (
     DB_TABLE_AUDIOBOOK_ARTISTS,
     DB_TABLE_PROVIDER_MAPPINGS,
     DB_TABLE_TRACK_ARTISTS,
+    DB_TABLE_TRACK_CREDITS,
     DB_TABLE_TRACKS,
     DEFAULT_AUDIOBOOK_PODCAST_GENRE,
     UNKNOWN_ARTIST,
@@ -3577,11 +3578,12 @@ class LocalFileSystemProvider(MusicProvider):
         ):
             await self.mass.music.albums.remove_item_from_library(db_row["item_id"])
 
-        # Remove artists without any tracks, albums or audiobooks.
+        # Remove artists without any tracks, albums, track credits or audiobooks.
         query = (
             f"SELECT item_id FROM {DB_TABLE_ARTISTS} "
             f"WHERE item_id not in "
             f"( select artist_id from {DB_TABLE_TRACK_ARTISTS} "
+            f"UNION SELECT artist_id from {DB_TABLE_TRACK_CREDITS} "
             f"UNION SELECT artist_id from {DB_TABLE_ALBUM_ARTISTS} "
             f"UNION SELECT artist_id from {DB_TABLE_AUDIOBOOK_ARTISTS} ) "
             f"AND item_id in ( SELECT item_id from {DB_TABLE_PROVIDER_MAPPINGS} "
@@ -3848,7 +3850,10 @@ class LocalFileSystemProvider(MusicProvider):
         for artist_id in artist_ids:
             artist_albums = await self.mass.music.artists.albums(artist_id, "library", limit=1)
             artist_tracks = await self.mass.music.artists.tracks(artist_id, "library", limit=1)
-            if not (artist_albums or artist_tracks):
+            artist_credit = await self.mass.music.database.get_row(
+                DB_TABLE_TRACK_CREDITS, {"artist_id": int(artist_id)}
+            )
+            if not (artist_albums or artist_tracks or artist_credit):
                 await self.mass.music.artists.remove_item_from_library(artist_id)
 
     async def _prune_missing_local_refs(

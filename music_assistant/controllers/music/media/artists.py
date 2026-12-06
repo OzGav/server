@@ -53,6 +53,7 @@ from music_assistant.constants import (
     DB_TABLE_AUDIOBOOK_ARTISTS,
     DB_TABLE_PROVIDER_MAPPINGS,
     DB_TABLE_TRACK_ARTISTS,
+    DB_TABLE_TRACK_CREDITS,
     EXTERNAL_ID_PROVIDER,
     VARIOUS_ARTISTS_MBID,
     VARIOUS_ARTISTS_NAME,
@@ -2005,6 +2006,8 @@ class ArtistsController(MediaControllerBase[Artist]):
 
         name = update.name if overwrite else cur_item.name
         sort_name = update.sort_name if overwrite else cur_item.sort_name or update.sort_name
+        # a source without a period keeps the stored one, as only composers have one
+        metadata.period = metadata.period or cur_item.metadata.period
         await self.mass.music.database.update(
             self.db_table,
             {"item_id": db_id},
@@ -2242,6 +2245,8 @@ class ArtistsController(MediaControllerBase[Artist]):
                 raise MusicAssistantError("Artist still has tracks linked")
             with contextlib.suppress(MediaNotFoundError):
                 await self.mass.music.tracks.remove_item_from_library(db_row["track_id"])
+        # other credits (e.g. as composer) are dropped, keeping the albums and tracks
+        await self.mass.music.database.delete(DB_TABLE_TRACK_CREDITS, {"artist_id": db_id})
 
     async def _remove_author_narrator_from_library(self, db_id: int, recursive: bool) -> None:
         # recursively also remove author/ narrator audiobooks
