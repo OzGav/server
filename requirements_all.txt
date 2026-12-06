@@ -53,7 +53,7 @@ markdownify==1.2.3
 mashumaro==3.22
 modern_colorthief==0.3.0
 music-assistant-frontend @ https://github.com/music-assistant/frontend/releases/download/2.17.394/music_assistant_frontend-2.17.394-py3-none-any.whl#sha256=7a1c3a959f979c50ecb4a929a744d69796ccb6657d3a37e558f9cf9ff8b4a2cd
-music-assistant-models
+music-assistant-models @ git+https://github.com/OzGav/models@a63a1a56cbab2536ae8ea78da0d7d6d98b4391fb
 mutagen==1.48.1
 niconico.py-ma==3.0.0
 nnAudio==0.3.4

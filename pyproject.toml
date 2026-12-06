@@ -296,7 +296,7 @@ no-binary-package = ["urllib3-future"]
 torch = {index = "pytorch-cpu"}
 torchaudio = {index = "pytorch-cpu"}
 # TEMP(classical): use the unreleased classical models until they are published
-music-assistant-models = {git = "file:///home/ma/models", branch = "classical-stage1-rb47"}
+music-assistant-models = {git = "https://github.com/OzGav/models", rev = "a63a1a56cbab2536ae8ea78da0d7d6d98b4391fb"}
 
 [build-system]
 build-backend = "setuptools.build_meta"
