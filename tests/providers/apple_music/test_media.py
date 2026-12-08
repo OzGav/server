@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from music_assistant_models.enums import MediaType
 from music_assistant_models.media_items import Track
 
 from music_assistant.constants import DB_TABLE_CACHE
@@ -89,7 +90,7 @@ async def test_get_track_uses_catalog_endpoint_for_catalog_id(
 
     mock_api.get_data.assert_called_once_with(
         "catalog/us/songs/1234567890",
-        include="artists,albums",
+        include="artists,albums,composers",
     )
     assert isinstance(result, Track)
     assert result.item_id == "1234567890"
@@ -108,6 +109,7 @@ async def test_get_track_uses_library_endpoint_for_library_id(
     mock_api.get_data.assert_called_once_with(
         "me/library/songs/i.AWPNG58CL3m51X",
         include="catalog,artists,albums",
+        **{"include[songs]": "composers"},
     )
     assert isinstance(result, Track)
     assert result.item_id == "i.AWPNG58CL3m51X"
@@ -135,6 +137,63 @@ async def test_get_track_library_id_prefers_catalog_twin(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method", "item_id", "endpoint", "includes"),
+    [
+        (
+            "get_album_tracks",
+            "123",
+            "catalog/us/albums/123/tracks",
+            {"include": "artists,composers"},
+        ),
+        (
+            "get_album_tracks",
+            "l.album",
+            "me/library/albums/l.album/tracks",
+            {"include": "catalog,artists", "include[songs]": "composers"},
+        ),
+        (
+            "get_playlist_tracks",
+            "pl.123",
+            "catalog/us/playlists/pl.123/tracks",
+            {"include": "artists,catalog,composers"},
+        ),
+        (
+            "get_playlist_tracks",
+            "p.123",
+            "me/library/playlists/p.123/tracks",
+            {"include": "artists,catalog", "include[songs]": "composers"},
+        ),
+    ],
+)
+async def test_song_listings_ask_for_the_composers(
+    manager: AppleMusicMediaManager,
+    mock_api: MagicMock,
+    method: str,
+    item_id: str,
+    endpoint: str,
+    includes: dict[str, str],
+) -> None:
+    """The songs of an album or playlist come with their composers, in the same request."""
+    mock_api.get_data.return_value = {"data": [_catalog_song("1")]}
+
+    await getattr(manager, method)(item_id)
+
+    [params] = [x.kwargs for x in mock_api.get_data.call_args_list if x.args[0] == endpoint]
+    assert {k: v for k, v in params.items() if k.startswith("include")} == includes
+
+
+async def test_search_asks_for_the_composers(
+    manager: AppleMusicMediaManager, mock_api: MagicMock
+) -> None:
+    """The songs a search finds come with their composers, in the same request."""
+    mock_api.get_data.return_value = {"results": {}}
+
+    await manager.search("Requiem", [MediaType.TRACK])
+
+    assert mock_api.get_data.call_args.kwargs["include[songs]"] == "composers"
+
+
 async def test_get_artist_albums_stops_paging_at_limit(
     manager: AppleMusicMediaManager, monkeypatch: pytest.MonkeyPatch
 ) -> None:

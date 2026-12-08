@@ -170,7 +170,9 @@ async def test_get_similar_tracks_returns_tracks(
 
     result = await manager.get_similar_tracks("123", limit=7)
 
-    mock_api.post_data.assert_awaited_once_with("me/stations/next-tracks/ra.123", include="artists")
+    mock_api.post_data.assert_awaited_once_with(
+        "me/stations/next-tracks/ra.123", include="artists,composers"
+    )
     # the favorite state comes from the library sync, not from a ratings call per lookup
     mock_api.get_ratings.assert_not_awaited()
     assert [track.item_id for track in result] == track_ids[:7]
