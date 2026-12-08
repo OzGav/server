@@ -21,12 +21,21 @@ from music_assistant_models.media_items import (
     UniqueList,
 )
 
+from music_assistant.constants import CLASSICAL_GENRE_NAME
 from music_assistant.helpers.util import (
     infer_album_type,
     normalize_unicode,
     parse_title_and_version,
 )
+from music_assistant.helpers.work_titles import set_track_work
 
+from .classical import (
+    composer_credits,
+    composer_names,
+    is_classical_album,
+    is_classical_song,
+    track_work,
+)
 from .constants import BLOBSTORE_DOMAIN, MAX_ARTWORK_DIMENSION, UNKNOWN_PLAYLIST_NAME
 from .helpers.utils import is_library_id
 
@@ -155,9 +164,11 @@ def parse_album(
     if response_type == "library-albums" and catalog_data != [] and "attributes" in catalog_data[0]:
         album_id = catalog_data[0]["id"]
         attributes = catalog_data[0]["attributes"]
+        catalog_album: dict[str, Any] | None = catalog_data[0]
     elif "attributes" in album_obj:
         album_id = album_obj["id"]
         attributes = album_obj["attributes"]
+        catalog_album = album_obj if response_type != "library-albums" else None
     else:
         album_id = album_obj["id"]
         return ItemMapping(
@@ -195,8 +206,8 @@ def parse_album(
                 album.metadata.release_date = datetime.strptime(release_date, "%Y-%m-%d").replace(
                     tzinfo=UTC
                 )
-    if genres := attributes.get("genreNames"):
-        album.metadata.genres = set(genres)
+    if genres := _album_genres(attributes, catalog_album):
+        album.metadata.genres = genres
     if image := parse_artwork_image(provider, MediaType.ALBUM, album_id, attributes):
         album.metadata.add_image(image)
     if album_copyright := attributes.get("copyright"):
@@ -237,12 +248,15 @@ def parse_track(
     ):
         track_id = relationships.get("catalog", {})["data"][0]["id"]
         attributes = relationships.get("catalog", {})["data"][0]["attributes"]
+        catalog_song: dict[str, Any] | None = relationships["catalog"]["data"][0]
     elif "attributes" in track_obj:
         track_id = track_obj["id"]
         attributes = track_obj["attributes"]
+        catalog_song = track_obj if track_obj.get("type") != "library-songs" else None
     else:
         track_id = track_obj["id"]
         attributes = {}
+        catalog_song = None
     name, version = parse_title_and_version(attributes.get("name", ""))
     track = Track(
         item_id=track_id,
@@ -298,10 +312,12 @@ def parse_track(
         )
     if image := parse_artwork_image(provider, MediaType.TRACK, track_id, attributes):
         track.metadata.add_image(image)
-    if genres := attributes.get("genreNames"):
-        track.metadata.genres = set(genres)
+    if genres := _song_genres(attributes, catalog_song):
+        track.metadata.genres = genres
     if composers := attributes.get("composerName"):
         track.metadata.performers = set(composers.split(", "))
+    if catalog_song is not None and is_classical_song(attributes):
+        _set_classical_details(provider, track, catalog_song)
     if content_rating := attributes.get("contentRating"):
         track.metadata.explicit = content_rating == "explicit"
     if isrc := attributes.get("isrc"):
@@ -414,6 +430,40 @@ def _parse_album_artists(
             ]
         )
     return None
+
+
+def _album_genres(attributes: dict[str, Any], catalog_album: dict[str, Any] | None) -> set[str]:
+    """Return the genres of an album, with the Classical genre when its songs are classical."""
+    genres = set(attributes.get("genreNames") or [])
+    # a full catalog album comes with the first page of its songs
+    songs = (catalog_album or {}).get("relationships", {}).get("tracks", {}).get("data")
+    if songs and is_classical_album(songs):
+        genres.add(CLASSICAL_GENRE_NAME)
+    return genres
+
+
+def _song_genres(attributes: dict[str, Any], catalog_song: dict[str, Any] | None) -> set[str]:
+    """Return the genres of a song, with the Classical genre when it is classical."""
+    genres = set(attributes.get("genreNames") or [])
+    if catalog_song is not None and is_classical_song(attributes):
+        genres.add(CLASSICAL_GENRE_NAME)
+    return genres
+
+
+def _set_classical_details(
+    provider: AppleMusicProvider, track: Track, song_obj: dict[str, Any]
+) -> None:
+    """Set the composer credits, work and movement Apple Music gives for a classical song."""
+    attributes = song_obj["attributes"]
+    composers = [
+        cast("Artist", parse_artist(provider, x))
+        for x in song_obj.get("relationships", {}).get("composers", {}).get("data", [])
+        if _has_artist_details(x)
+    ]
+    names = composer_names(attributes.get("composerName") or attributes.get("attribution") or "")
+    track.credits.extend(composer_credits(provider, composers, names, track.artists))
+    if classical_work := track_work(track.name, attributes, names[0] if names else None):
+        set_track_work(track, classical_work)
 
 
 def _has_artist_details(artist_obj: dict[str, Any]) -> bool:

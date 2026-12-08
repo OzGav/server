@@ -1,0 +1,650 @@
+{
+ "boheme": {
+  "album": {
+   "id": "1804679810",
+   "type": "albums",
+   "attributes": {
+    "artistName": "Luciano Pavarotti, Mirella Freni, Rolando Panerai, Nicolai Ghiaurov, Elizabeth Harwood, Berlin Philharmonic & Herbert von Karajan",
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Opera"
+    ],
+    "isCompilation": false,
+    "isComplete": true,
+    "isSingle": false,
+    "name": "Puccini: La bohème (Remastered 2024)",
+    "playParams": {
+     "id": "1804679810",
+     "kind": "album"
+    },
+    "recordLabel": "Decca Music Group Ltd.",
+    "releaseDate": "1972-01-01",
+    "trackCount": 31,
+    "upc": "00028948712984"
+   },
+   "relationships": {
+    "tracks": {
+     "data": [
+      {
+       "id": "1804679816",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Puccini: La bohème (Remastered 2024)",
+        "artistName": "Rolando Panerai, Luciano Pavarotti, Nicolai Ghiaurov, Berlin Philharmonic & Herbert von Karajan",
+        "attribution": "Giacomo Puccini",
+        "composerName": "Giacomo Puccini",
+        "discNumber": 1,
+        "durationInMillis": 270500,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Opera"
+        ],
+        "isrc": "GBF072440001",
+        "movementCount": 0,
+        "movementName": "Questo mar rosso (Remastered 2024)",
+        "movementNumber": 0,
+        "name": "La bohème, Act I: Questo mar rosso (Remastered 2024)",
+        "playParams": {
+         "id": "1804679816",
+         "kind": "song"
+        },
+        "releaseDate": "1972-01-01",
+        "trackNumber": 1,
+        "workName": "La bohème, Act I"
+       }
+      },
+      {
+       "id": "1804679838",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Puccini: La bohème (Remastered 2024)",
+        "artistName": "Luciano Pavarotti, Mirella Freni, Berlin Philharmonic & Herbert von Karajan",
+        "attribution": "Giacomo Puccini",
+        "composerName": "Giacomo Puccini",
+        "discNumber": 1,
+        "durationInMillis": 252000,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Opera"
+        ],
+        "isrc": "GBF072440010",
+        "movementCount": 0,
+        "movementName": "O soave fanciulla (Love Duet) [Remastered 2024]",
+        "movementNumber": 0,
+        "name": "La bohème, Act I: O soave fanciulla (Love Duet) [Remastered 2024]",
+        "playParams": {
+         "id": "1804679838",
+         "kind": "song"
+        },
+        "releaseDate": "1972-01-01",
+        "trackNumber": 10,
+        "workName": "La bohème, Act I"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "song": {
+   "id": "1804679816",
+   "type": "songs",
+   "attributes": {
+    "albumName": "Puccini: La bohème (Remastered 2024)",
+    "artistName": "Rolando Panerai, Luciano Pavarotti, Nicolai Ghiaurov, Berlin Philharmonic & Herbert von Karajan",
+    "attribution": "Giacomo Puccini",
+    "composerName": "Giacomo Puccini",
+    "discNumber": 1,
+    "durationInMillis": 270500,
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Opera"
+    ],
+    "isrc": "GBF072440001",
+    "movementCount": 0,
+    "movementName": "Questo mar rosso (Remastered 2024)",
+    "movementNumber": 0,
+    "name": "La bohème, Act I: Questo mar rosso (Remastered 2024)",
+    "playParams": {
+     "id": "1804679816",
+     "kind": "song"
+    },
+    "releaseDate": "1972-01-01",
+    "trackNumber": 1,
+    "workName": "La bohème, Act I"
+   },
+   "relationships": {
+    "artists": {
+     "data": [
+      {
+       "id": "340868",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Rolando Panerai"
+       }
+      },
+      {
+       "id": "219627",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Luciano Pavarotti"
+       }
+      },
+      {
+       "id": "375988",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Nicolai Ghiaurov"
+       }
+      },
+      {
+       "id": "579853",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Berlin Philharmonic"
+       }
+      },
+      {
+       "id": "504189",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Herbert von Karajan"
+       }
+      }
+     ]
+    },
+    "albums": {
+     "data": [
+      {
+       "id": "1804679810",
+       "type": "albums",
+       "attributes": {
+        "artistName": "Luciano Pavarotti, Mirella Freni, Rolando Panerai, Nicolai Ghiaurov, Elizabeth Harwood, Berlin Philharmonic & Herbert von Karajan",
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Opera"
+        ],
+        "isCompilation": false,
+        "isComplete": true,
+        "isSingle": false,
+        "name": "Puccini: La bohème (Remastered 2024)",
+        "playParams": {
+         "id": "1804679810",
+         "kind": "album"
+        },
+        "recordLabel": "Decca Music Group Ltd.",
+        "releaseDate": "1972-01-01",
+        "trackCount": 31,
+        "upc": "00028948712984"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "kleiber": {
+  "album": {
+   "id": "1644892939",
+   "type": "albums",
+   "attributes": {
+    "artistName": "Vienna Philharmonic & Carlos Kleiber",
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Orchestral",
+     "High Classical"
+    ],
+    "isCompilation": false,
+    "isComplete": true,
+    "isSingle": false,
+    "name": "Beethoven: Symphonies Nos. 5 & 7",
+    "playParams": {
+     "id": "1644892939",
+     "kind": "album"
+    },
+    "recordLabel": "Deutsche Grammophon (DG)",
+    "releaseDate": "1995-02-20",
+    "trackCount": 8,
+    "upc": "00028948638796"
+   },
+   "relationships": {
+    "tracks": {
+     "data": [
+      {
+       "id": "1644892943",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Beethoven: Symphonies Nos. 5 & 7",
+        "artistName": "Vienna Philharmonic & Carlos Kleiber",
+        "attribution": "Ludwig van Beethoven",
+        "composerName": "Ludwig van Beethoven",
+        "discNumber": 1,
+        "durationInMillis": 441947,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Orchestral"
+        ],
+        "isrc": "DEF057401772",
+        "name": "Symphony No. 5 in C Minor, Op. 67: I. Allegro con brio",
+        "playParams": {
+         "id": "1644892943",
+         "kind": "song"
+        },
+        "releaseDate": "1995-02-20",
+        "trackNumber": 1
+       }
+      },
+      {
+       "id": "1644892945",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Beethoven: Symphonies Nos. 5 & 7",
+        "artistName": "Vienna Philharmonic & Carlos Kleiber",
+        "attribution": "Ludwig van Beethoven",
+        "composerName": "Ludwig van Beethoven",
+        "discNumber": 1,
+        "durationInMillis": 601413,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Orchestral"
+        ],
+        "isrc": "DEF057401773",
+        "name": "Symphony No. 5 in C Minor, Op. 67: II. Andante con moto",
+        "playParams": {
+         "id": "1644892945",
+         "kind": "song"
+        },
+        "releaseDate": "1995-02-20",
+        "trackNumber": 2
+       }
+      }
+     ]
+    }
+   }
+  },
+  "song": {
+   "id": "1644892943",
+   "type": "songs",
+   "attributes": {
+    "albumName": "Beethoven: Symphonies Nos. 5 & 7",
+    "artistName": "Vienna Philharmonic & Carlos Kleiber",
+    "attribution": "Ludwig van Beethoven",
+    "composerName": "Ludwig van Beethoven",
+    "discNumber": 1,
+    "durationInMillis": 441947,
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Orchestral"
+    ],
+    "isrc": "DEF057401772",
+    "name": "Symphony No. 5 in C Minor, Op. 67: I. Allegro con brio",
+    "playParams": {
+     "id": "1644892943",
+     "kind": "song"
+    },
+    "releaseDate": "1995-02-20",
+    "trackNumber": 1
+   },
+   "relationships": {
+    "artists": {
+     "data": [
+      {
+       "id": "2355964",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Vienna Philharmonic"
+       }
+      },
+      {
+       "id": "746984",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Carlos Kleiber"
+       }
+      }
+     ]
+    },
+    "albums": {
+     "data": [
+      {
+       "id": "1644892939",
+       "type": "albums",
+       "attributes": {
+        "artistName": "Vienna Philharmonic & Carlos Kleiber",
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Orchestral",
+         "High Classical"
+        ],
+        "isCompilation": false,
+        "isComplete": true,
+        "isSingle": false,
+        "name": "Beethoven: Symphonies Nos. 5 & 7",
+        "playParams": {
+         "id": "1644892939",
+         "kind": "album"
+        },
+        "recordLabel": "Deutsche Grammophon (DG)",
+        "releaseDate": "1995-02-20",
+        "trackCount": 8,
+        "upc": "00028948638796"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "requiem": {
+  "album": {
+   "id": "1440758295",
+   "type": "albums",
+   "attributes": {
+    "artistName": "Schwedischer Rundfunkchor, Berlin Philharmonic & Claudio Abbado",
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Choral",
+     "Sacred",
+     "High Classical"
+    ],
+    "isCompilation": false,
+    "isComplete": true,
+    "isSingle": false,
+    "name": "Mozart: Requiem",
+    "playParams": {
+     "id": "1440758295",
+     "kind": "album"
+    },
+    "recordLabel": "Deutsche Grammophon (DG)",
+    "releaseDate": "1999-01-01",
+    "trackCount": 16,
+    "upc": "00028946318126"
+   },
+   "relationships": {
+    "tracks": {
+     "data": [
+      {
+       "id": "1440759195",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Mozart: Requiem",
+        "artistName": "Karita Mattila, Berlin Philharmonic, Claudio Abbado, Schwedischer Rundfunkchor & Kay Johannsen",
+        "attribution": "Wolfgang Amadeus Mozart",
+        "composerName": "Wolfgang Amadeus Mozart",
+        "discNumber": 1,
+        "durationInMillis": 271507,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Sacred",
+         "High Classical"
+        ],
+        "isrc": "DEF059930101",
+        "movementCount": 8,
+        "movementName": "Introitus. Requiem",
+        "movementNumber": 1,
+        "name": "Requiem in D Minor, K. 626: I. Introitus. Requiem",
+        "playParams": {
+         "id": "1440759195",
+         "kind": "song"
+        },
+        "releaseDate": "1999-01-01",
+        "trackNumber": 1,
+        "workName": "Requiem in D Minor, K. 626"
+       }
+      },
+      {
+       "id": "1440758897",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Mozart: Requiem",
+        "artistName": "Berlin Philharmonic, Claudio Abbado, Schwedischer Rundfunkchor & Kay Johannsen",
+        "attribution": "Wolfgang Amadeus Mozart",
+        "composerName": "Wolfgang Amadeus Mozart",
+        "discNumber": 1,
+        "durationInMillis": 119000,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Sacred",
+         "High Classical"
+        ],
+        "isrc": "DEF059930103",
+        "movementCount": 8,
+        "movementName": "IIIa. Sequentia 1, Dies irae",
+        "movementNumber": 0,
+        "name": "Requiem in D Minor, K. 626: IIIa. Sequentia 1, Dies irae",
+        "playParams": {
+         "id": "1440758897",
+         "kind": "song"
+        },
+        "releaseDate": "1999-01-01",
+        "trackNumber": 3,
+        "workName": "Requiem in D Minor, K. 626"
+       }
+      },
+      {
+       "id": "1440759113",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Mozart: Requiem",
+        "artistName": "Berlin Philharmonic, Claudio Abbado, Schwedischer Rundfunkchor & Kay Johannsen",
+        "attribution": "Wolfgang Amadeus Mozart",
+        "composerName": "Wolfgang Amadeus Mozart",
+        "discNumber": 1,
+        "durationInMillis": 127000,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "High Classical",
+         "Sacred"
+        ],
+        "isrc": "DEF059930111",
+        "movementCount": 8,
+        "movementName": "Sanctus",
+        "movementNumber": 5,
+        "name": "Requiem in D Minor, K. 626: V. Sanctus",
+        "playParams": {
+         "id": "1440759113",
+         "kind": "song"
+        },
+        "releaseDate": "1999-01-01",
+        "trackNumber": 11,
+        "workName": "Requiem in D Minor, K. 626"
+       }
+      },
+      {
+       "id": "1440758591",
+       "type": "songs",
+       "attributes": {
+        "albumName": "Mozart: Requiem",
+        "artistName": "Rachel Harnisch, Claudio Abbado, Berlin Philharmonic & Schwedischer Rundfunkchor",
+        "attribution": "Wolfgang Amadeus Mozart",
+        "composerName": "Wolfgang Amadeus Mozart",
+        "discNumber": 1,
+        "durationInMillis": 270000,
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Sacred",
+         "High Classical"
+        ],
+        "isrc": "DEF059903130",
+        "movementCount": 6,
+        "movementName": "Laudate Dominum omnes gentes (Ps. 116/117)",
+        "movementNumber": 5,
+        "name": "Vesperae solennes de confessore, K. 339: V. Laudate Dominum omnes gentes (Ps. 116/117) [Live]",
+        "playParams": {
+         "id": "1440758591",
+         "kind": "song"
+        },
+        "releaseDate": "1999-01-01",
+        "trackNumber": 16,
+        "workName": "Vesperae solennes de confessore, K. 339"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "song": {
+   "id": "1440759195",
+   "type": "songs",
+   "attributes": {
+    "albumName": "Mozart: Requiem",
+    "artistName": "Karita Mattila, Berlin Philharmonic, Claudio Abbado, Schwedischer Rundfunkchor & Kay Johannsen",
+    "attribution": "Wolfgang Amadeus Mozart",
+    "composerName": "Wolfgang Amadeus Mozart",
+    "discNumber": 1,
+    "durationInMillis": 271507,
+    "genreNames": [
+     "Classical",
+     "Music",
+     "Sacred",
+     "High Classical"
+    ],
+    "isrc": "DEF059930101",
+    "movementCount": 8,
+    "movementName": "Introitus. Requiem",
+    "movementNumber": 1,
+    "name": "Requiem in D Minor, K. 626: I. Introitus. Requiem",
+    "playParams": {
+     "id": "1440759195",
+     "kind": "song"
+    },
+    "releaseDate": "1999-01-01",
+    "trackNumber": 1,
+    "workName": "Requiem in D Minor, K. 626"
+   },
+   "relationships": {
+    "artists": {
+     "data": [
+      {
+       "id": "745998",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Karita Mattila"
+       }
+      },
+      {
+       "id": "579853",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Berlin Philharmonic"
+       }
+      },
+      {
+       "id": "322685",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Claudio Abbado"
+       }
+      },
+      {
+       "id": "4788169",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Schwedischer Rundfunkchor"
+       }
+      },
+      {
+       "id": "4788975",
+       "type": "artists",
+       "attributes": {
+        "genreNames": [
+         "Classical"
+        ],
+        "name": "Kay Johannsen"
+       }
+      }
+     ]
+    },
+    "albums": {
+     "data": [
+      {
+       "id": "1440758295",
+       "type": "albums",
+       "attributes": {
+        "artistName": "Schwedischer Rundfunkchor, Berlin Philharmonic & Claudio Abbado",
+        "genreNames": [
+         "Classical",
+         "Music",
+         "Choral",
+         "Sacred",
+         "High Classical"
+        ],
+        "isCompilation": false,
+        "isComplete": true,
+        "isSingle": false,
+        "name": "Mozart: Requiem",
+        "playParams": {
+         "id": "1440758295",
+         "kind": "album"
+        },
+        "recordLabel": "Deutsche Grammophon (DG)",
+        "releaseDate": "1999-01-01",
+        "trackCount": 16,
+        "upc": "00028946318126"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "composer": {
+   "id": "12374",
+   "type": "artists",
+   "href": "/v1/catalog/au/artists/12374",
+   "attributes": {
+    "genreNames": [
+     "Classical"
+    ],
+    "name": "Wolfgang Amadeus Mozart",
+    "url": "https://music.apple.com/au/artist/wolfgang-amadeus-mozart/12374"
+   }
+  }
+ }
+}
