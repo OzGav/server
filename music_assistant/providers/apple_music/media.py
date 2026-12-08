@@ -42,6 +42,9 @@ from .parsers import (
 if TYPE_CHECKING:
     from .provider import AppleMusicProvider
 
+# adds its composers to each catalog song of an answer, also one nested under a library song
+_CATALOG_SONG_COMPOSERS = {"include[songs]": "composers"}
+
 
 class AppleMusicMediaManager:
     """Handles catalog reads and search for Apple Music."""
@@ -88,7 +91,11 @@ class AppleMusicMediaManager:
         searchtype = ",".join(searchtypes)
         search_query = search_query.replace("'", "")
         response = await self.api.get_data(
-            endpoint, term=search_query, types=searchtype, limit=limit
+            endpoint,
+            term=search_query,
+            types=searchtype,
+            limit=limit,
+            **_CATALOG_SONG_COMPOSERS,
         )
         if "artists" in response["results"]:
             searchresult.artists = [
@@ -155,10 +162,12 @@ class AppleMusicMediaManager:
         """Get full track details by id."""
         if is_library_id(prov_track_id):
             endpoint = f"me/library/songs/{prov_track_id}"
-            response = await self.api.get_data(endpoint, include="catalog,artists,albums")
+            response = await self.api.get_data(
+                endpoint, include="catalog,artists,albums", **_CATALOG_SONG_COMPOSERS
+            )
         else:
             endpoint = f"catalog/{self.provider.storefront}/songs/{prov_track_id}"
-            response = await self.api.get_data(endpoint, include="artists,albums")
+            response = await self.api.get_data(endpoint, include="artists,albums,composers")
         track = parse_track(self.provider, response["data"][0])
         await self.provider.library_manager.mark_purchases_on_sale([(response["data"][0], track)])
         return track
@@ -229,7 +238,7 @@ class AppleMusicMediaManager:
         try:
             response = await self.api.get_data(
                 endpoint,
-                include="artists,albums",
+                include="artists,albums,composers",
                 **{"filter[isrc]": normalized_isrc},
             )
             if not response.get("data"):
@@ -287,10 +296,12 @@ class AppleMusicMediaManager:
         """Get all album tracks for given album id."""
         if is_library_id(prov_album_id):
             endpoint = f"me/library/albums/{prov_album_id}/tracks"
-            response = await self.api.get_data(endpoint, include="catalog,artists")
+            response = await self.api.get_data(
+                endpoint, include="catalog,artists", **_CATALOG_SONG_COMPOSERS
+            )
         else:
             endpoint = f"catalog/{self.provider.storefront}/albums/{prov_album_id}/tracks"
-            response = await self.api.get_data(endpoint, include="artists")
+            response = await self.api.get_data(endpoint, include="artists,composers")
         tracks = []
         listed: list[tuple[dict[str, Any], Track]] = []
         for track_obj in response["data"]:
@@ -368,14 +379,14 @@ class AppleMusicMediaManager:
         """Fetch and cache tracks for a playlist."""
         if is_catalog_id(prov_playlist_id):
             endpoint = f"catalog/{self.provider.storefront}/playlists/{prov_playlist_id}/tracks"
+            include: dict[str, str] = {"include": "artists,catalog,composers"}
         else:
             endpoint = f"me/library/playlists/{prov_playlist_id}/tracks"
+            include = {"include": "artists,catalog", **_CATALOG_SONG_COMPOSERS}
         result: list[Track] = []
         page_size = 100
         offset = page * page_size
-        response = await self.api.get_data(
-            endpoint, include="artists,catalog", limit=page_size, offset=offset
-        )
+        response = await self.api.get_data(endpoint, limit=page_size, offset=offset, **include)
         if not response or "data" not in response:
             return result
         listed: list[tuple[dict[str, Any], Track]] = []
@@ -391,7 +402,7 @@ class AppleMusicMediaManager:
     async def _fetch_station_tracks(self, station_id: str) -> list[Track]:
         """Fetch tracks for a station ID from the Apple Music API."""
         response = await self.api.post_data(
-            f"me/stations/next-tracks/{station_id}", include="artists"
+            f"me/stations/next-tracks/{station_id}", include="artists,composers"
         )
         tracks = response.get("data", [])
         if not tracks:

@@ -54,7 +54,7 @@ class AppleMusicRecommendationManager:
         self.api = provider.api_client
         self.logger = provider.logger
 
-    @use_cache(3600 * 24, allow_expired_cache=True)
+    @use_cache(3600 * 24, cache_checksum=PARSED_ITEM_CACHE_CHECKSUM, allow_expired_cache=True)
     async def get_similar_tracks(self, prov_track_id: str, limit: int = 25) -> list[Track]:
         """
         Retrieve tracks similar to the provided track.
@@ -66,7 +66,7 @@ class AppleMusicRecommendationManager:
             return []
         endpoint = f"me/stations/next-tracks/ra.{prov_track_id}"
         try:
-            response = await self.api.post_data(endpoint, include="artists")
+            response = await self.api.post_data(endpoint, include="artists,composers")
         except ClientResponseError as err:
             if err.status == 500:
                 self.logger.debug("Similar tracks unavailable for %s (%s)", prov_track_id, endpoint)

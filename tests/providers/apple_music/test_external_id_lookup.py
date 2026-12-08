@@ -70,7 +70,7 @@ async def test_get_track_by_isrc() -> None:
     api_mock.get_data.assert_called_once()
     call_args = api_mock.get_data.call_args
     assert "catalog/us/songs" in call_args[0][0]
-    assert call_args[1]["include"] == "artists,albums"
+    assert call_args[1]["include"] == "artists,albums,composers"
     assert call_args[1]["filter[isrc]"] == "USABC1234567"
 
 

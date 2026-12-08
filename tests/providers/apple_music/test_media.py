@@ -89,7 +89,7 @@ async def test_get_track_uses_catalog_endpoint_for_catalog_id(
 
     mock_api.get_data.assert_called_once_with(
         "catalog/us/songs/1234567890",
-        include="artists,albums",
+        include="artists,albums,composers",
     )
     assert isinstance(result, Track)
     assert result.item_id == "1234567890"
@@ -108,6 +108,7 @@ async def test_get_track_uses_library_endpoint_for_library_id(
     mock_api.get_data.assert_called_once_with(
         "me/library/songs/i.AWPNG58CL3m51X",
         include="catalog,artists,albums",
+        **{"include[songs]": "composers"},
     )
     assert isinstance(result, Track)
     assert result.item_id == "i.AWPNG58CL3m51X"

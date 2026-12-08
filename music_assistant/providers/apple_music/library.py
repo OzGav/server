@@ -98,10 +98,11 @@ class AppleMusicLibraryManager:
         # Enrich and yield in bounded windows so the full library is never held in memory at once.
         catalog_items: dict[str, dict[str, Any]] = {}
         library_only_items: list[dict[str, Any]] = []
-        # include[songs] nests each catalog song's artists and albums under its catalog relationship
+        # include[songs] nests each catalog song's artists, albums and composers under its catalog
+        # relationship
         params: dict[str, Any] = {
             "include": "catalog,albums,artists",
-            "include[songs]": "artists,albums",
+            "include[songs]": "artists,albums,composers",
             "extend": "dateAdded",
         }
         async for item in self.api.iter_all_items(
