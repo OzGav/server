@@ -65,4 +65,4 @@ ARTWORK_CACHE_EXPIRATION = 12 * 60 * 60
 # Bounds how often an opened playlist re-checks its change marker (matches the core listing cache)
 PLAYLIST_LAST_MODIFIED_CACHE_EXPIRATION = 15 * 60
 # Bump to re-parse cached api responses whenever the parsed representation changes
-PARSED_ITEM_CACHE_CHECKSUM = "artist_fallback_v1"
+PARSED_ITEM_CACHE_CHECKSUM = "classical_v2"

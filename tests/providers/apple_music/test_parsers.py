@@ -685,7 +685,7 @@ async def test_library_tracks_request_includes_album_relations() -> None:
         extend="dateAdded",
         page_size=_TRACK_PAGE_SIZE,
         media_type=MediaType.TRACK,
-        **{"include[songs]": "artists,albums"},
+        **{"include[songs]": "artists,albums,composers"},
     )
 
 
