@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from deezer_python_gql.generated.enums import AlbumType as DeezerAlbumType
 from deezer_python_gql.generated.enums import AudiobookContributorRoles
+from deezer_python_gql.generated.fragments import TrackCreditsFields
+from deezer_python_gql.generated.get_album import GetAlbumAlbum
 from deezer_python_gql.generated.get_recently_played import (
     GetRecentlyPlayedMeRecentlyPlayedEdges,
     GetRecentlyPlayedMeRecentlyPlayedEdgesNodeAlbum,
@@ -26,6 +28,7 @@ from deezer_python_gql.generated.get_recently_played import (
 from deezer_python_gql.generated.get_track import GetTrackTrack
 from music_assistant_models.enums import (
     AlbumType,
+    ArtistRole,
     ArtistType,
     ContentType,
     ExternalID,
@@ -51,9 +54,15 @@ from music_assistant_models.media_items import (
     UniqueList,
 )
 
-from music_assistant.constants import DEFAULT_AUDIOBOOK_PODCAST_GENRE, UNKNOWN_ARTIST
+from music_assistant.constants import (
+    CLASSICAL_GENRE_NAME,
+    DEFAULT_AUDIOBOOK_PODCAST_GENRE,
+    UNKNOWN_ARTIST,
+)
 from music_assistant.helpers.util import infer_album_type, parse_title_and_version
+from music_assistant.helpers.work_titles import parse_work_title, set_track_work
 
+from .classical import is_classical_album, is_classical_track, track_credits
 from .constants import (
     AUTHOR_ARTIST_PREFIX,
     FLOW_CONFIG_PREFIX,
@@ -194,6 +203,7 @@ def parse_track(
     provider: DeezerProvider,
     track: TrackFields | SearchSearchResultsTracksEdgesNode | GetTrackTrack,
     position: int = 0,
+    classical_album: bool = False,
 ) -> Track:
     """
     Parse a GQL track model to Music Assistant Track.
@@ -201,6 +211,7 @@ def parse_track(
     :param provider: The Deezer provider instance.
     :param track: A GQL track model (fragment-based or slim search result).
     :param position: Position in a track list (for playlist ordering).
+    :param classical_album: Whether the track is on a classical album.
     """
     artists: UniqueList[Artist | ItemMapping] = UniqueList()
     for edge in track.contributors.edges:
@@ -283,6 +294,11 @@ def parse_track(
         item.favorite = True
     if (popularity := getattr(track, "popularity", None)) is not None:
         item.metadata.popularity = int(popularity)
+    # only an album's tracks and a single track come with their credits
+    if isinstance(track, TrackCreditsFields) and (
+        classical_album or is_classical_track(name, track)
+    ):
+        _set_classical_details(provider, track, item)
     return item
 
 
@@ -410,6 +426,11 @@ def parse_album(
         item.metadata.popularity = int(fans_count)
     if getattr(album, "is_favorite", False):
         item.favorite = True
+    # a full album comes with the first page of its tracks
+    if isinstance(album, GetAlbumAlbum) and is_classical_album(
+        [x.node for x in album.tracks.edges if x.node is not None]
+    ):
+        item.metadata.genres = {*(item.metadata.genres or ()), CLASSICAL_GENRE_NAME}
     return item
 
 
@@ -1067,3 +1088,15 @@ def parse_bookmark_time(bookmarked_at: str) -> datetime | None:
         # the core compares against an aware timestamp; Deezer's times are UTC
         timestamp = timestamp.replace(tzinfo=UTC)
     return timestamp
+
+
+def _set_classical_details(
+    provider: DeezerProvider, track: TrackCreditsFields, item: Track
+) -> None:
+    """Set the credits, work and movement Deezer gives for a classical track."""
+    item.credits.extend(track_credits(provider, track, item.artists))
+    composer = next((x.artist for x in item.credits if x.role == ArtistRole.COMPOSER), None)
+    if classical_work := parse_work_title(
+        item.name, composer.name if composer else None, classical=True
+    ):
+        set_track_work(item, classical_work)
