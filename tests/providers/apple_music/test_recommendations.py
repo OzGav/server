@@ -254,7 +254,9 @@ async def test_dynamic_radio_tracks_retry_a_rotated_station_id(
         ("me/stations/next-tracks/ra.111",),
         ("me/stations/next-tracks/ra.999",),
     ]
-    assert all(call.kwargs == {"include": "artists"} for call in post_data.await_args_list)
+    assert all(
+        call.kwargs == {"include": "artists,composers"} for call in post_data.await_args_list
+    )
 
 
 def _unnamed(station_id: str) -> dict[str, Any]:
