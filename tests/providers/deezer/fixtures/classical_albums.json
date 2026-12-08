@@ -1,0 +1,2178 @@
+{
+ "361794007": {
+  "id": "361794007",
+  "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+  "type": "ALBUM",
+  "cover": {
+   "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+   "urls": [
+    "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+   ]
+  },
+  "label": "Deutsche Grammophon (DG)",
+  "contributors": {
+   "edges": [
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "298705",
+      "name": "Wiener Philharmoniker",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "78063",
+      "name": "Carlos Kleiber",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "6144",
+      "name": "Ludwig van Beethoven",
+      "__typename": "Artist"
+     }
+    }
+   ]
+  },
+  "releaseDate": "2017-01-01T00:00:00.000Z",
+  "duration": 3600,
+  "tracksCount": 8,
+  "discsCount": 1,
+  "isExplicit": false,
+  "isTakenDown": false,
+  "isFavorite": false,
+  "fallback": null,
+  "url": {
+   "webUrl": "https://www.deezer.com/album/361794007",
+   "__typename": "Url"
+  },
+  "copyright": null,
+  "fansCount": 0,
+  "subtypes": {
+   "isStudio": true,
+   "isLive": false,
+   "isCompilation": false,
+   "isKaraoke": false
+  },
+  "tracks": {
+   "edges": [
+    {
+     "cursor": "1939652517",
+     "node": {
+      "id": "1939652517",
+      "title": "Beethoven: Symphony No. 5 in C Minor, Op. 67: I. Allegro con brio",
+      "ISRC": "DEF057401772",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 1
+      },
+      "duration": 439,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 3.02267,
+      "gain": -18.9,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 7072286,
+        "MP3_320": 17680717,
+        "FLAC": 37397021,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652527",
+     "node": {
+      "id": "1939652527",
+      "title": "Beethoven: Symphony No. 5 in C Minor, Op. 67: II. Andante con moto",
+      "ISRC": "DEF057401773",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 2
+      },
+      "duration": 594,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.57481,
+      "gain": -17.4,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 9623509,
+        "MP3_320": 24058774,
+        "FLAC": 43115464,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652537",
+     "node": {
+      "id": "1939652537",
+      "title": "Beethoven: Symphony No. 5 in C Minor, Op. 67: III. Allegro",
+      "ISRC": "DEF057401774",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 3
+      },
+      "duration": 308,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.42732,
+      "gain": -19.9,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 4942366,
+        "MP3_320": 12355917,
+        "FLAC": 21386269,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652547",
+     "node": {
+      "id": "1939652547",
+      "title": "Beethoven: Symphony No. 5 in C Minor, Op. 67: IV. Allegro",
+      "ISRC": "DEF057401775",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 4
+      },
+      "duration": 660,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.28035,
+      "gain": -17.1,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 10582725,
+        "MP3_320": 26456815,
+        "FLAC": 59560459,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652557",
+     "node": {
+      "id": "1939652557",
+      "title": "Beethoven: Symphony No. 7 in A Major, Op. 92: I. Poco sostenuto - Vivace",
+      "ISRC": "DEF057601362",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 5
+      },
+      "duration": 812,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.48136,
+      "gain": -18.4,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 13024861,
+        "MP3_320": 32562154,
+        "FLAC": 65435278,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652567",
+     "node": {
+      "id": "1939652567",
+      "title": "Beethoven: Symphony No. 7 in A Major, Op. 92: II. Allegretto",
+      "ISRC": "DEF057601361",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 6
+      },
+      "duration": 487,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 3.1787,
+      "gain": -23.2,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 7792848,
+        "MP3_320": 19482121,
+        "FLAC": 33740408,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652577",
+     "node": {
+      "id": "1939652577",
+      "title": "Beethoven: Symphony No. 7 in A Major, Op. 92: III. Presto - Assai meno presto",
+      "ISRC": "DEF057601363",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 7
+      },
+      "duration": 494,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.3729,
+      "gain": -19.6,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 7904861,
+        "MP3_320": 19762154,
+        "FLAC": 37995964,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "1939652587",
+     "node": {
+      "id": "1939652587",
+      "title": "Beethoven: Symphony No. 7 in A Major, Op. 92: IV. Allegro con brio",
+      "ISRC": "DEF057601364",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 8
+      },
+      "duration": 519,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.38185,
+      "gain": -17.9,
+      "album": {
+       "id": "361794007",
+       "displayTitle": "Beethoven: Symphonies Nos. 5 & 7",
+       "cover": {
+        "id": "9ffd03f8e1e692a63e297e8dd6630b855d10fd33",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/2ac30c0a000f97adb41a05c0cc460d5d/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "298705",
+          "name": "Wiener Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "78063",
+          "name": "Carlos Kleiber",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "6144",
+          "name": "Ludwig van Beethoven",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 8298996,
+        "MP3_320": 20747493,
+        "FLAC": 47791328,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ },
+ "734173451": {
+  "id": "734173451",
+  "displayTitle": "Puccini: La bohème (2024 Remaster)",
+  "type": "ALBUM",
+  "cover": {
+   "id": "8f7fdcbe6c4776e878da5c75e48a2ab649f57e4e",
+   "urls": [
+    "https://cdn-images.dzcdn.net/images/cover/348db5abd3097b3d3010b5f110322300/500x500-000000-80-0-0.jpg"
+   ]
+  },
+  "label": "Decca Music Group Ltd.",
+  "contributors": {
+   "edges": [
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "96136",
+      "name": "Rolando Panerai",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "13896",
+      "name": "Luciano Pavarotti",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "1031258",
+      "name": "Nicolai Ghiaurov",
+      "__typename": "Artist"
+     }
+    }
+   ]
+  },
+  "releaseDate": "2017-01-01T00:00:00.000Z",
+  "duration": 3600,
+  "tracksCount": 3,
+  "discsCount": 1,
+  "isExplicit": false,
+  "isTakenDown": false,
+  "isFavorite": false,
+  "fallback": null,
+  "url": {
+   "webUrl": "https://www.deezer.com/album/734173451",
+   "__typename": "Url"
+  },
+  "copyright": null,
+  "fansCount": 0,
+  "subtypes": {
+   "isStudio": true,
+   "isLive": false,
+   "isCompilation": false,
+   "isKaraoke": false
+  },
+  "tracks": {
+   "edges": [
+    {
+     "cursor": "3298554971",
+     "node": {
+      "id": "3298554971",
+      "title": "Puccini: La bohème, Act I: Questo mar rosso (2024 Remaster)",
+      "ISRC": "GBF072440001",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 1
+      },
+      "duration": 272,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.4521,
+      "gain": -16.7,
+      "album": {
+       "id": "734173451",
+       "displayTitle": "Puccini: La bohème (2024 Remaster)",
+       "cover": {
+        "id": "8f7fdcbe6c4776e878da5c75e48a2ab649f57e4e",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/348db5abd3097b3d3010b5f110322300/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "8244",
+          "name": "Giacomo Puccini",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": [
+        {
+         "node": {
+          "id": "1638104",
+          "name": "Luigi Illica",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "node": {
+          "id": "1641262",
+          "name": "Giuseppe Giacosa",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "96136",
+          "name": "Rolando Panerai",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "13896",
+          "name": "Luciano Pavarotti",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "1031258",
+          "name": "Nicolai Ghiaurov",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "8244",
+          "name": "Giacomo Puccini",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 4329220,
+        "MP3_320": 10823052,
+        "FLAC": 22523113,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "3298554981",
+     "node": {
+      "id": "3298554981",
+      "title": "Puccini: La bohème, Act I: Pensier profundo! (2024 Remaster)",
+      "ISRC": "GBF072440002",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 2
+      },
+      "duration": 71,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 2.06286,
+      "gain": -18.5,
+      "album": {
+       "id": "734173451",
+       "displayTitle": "Puccini: La bohème (2024 Remaster)",
+       "cover": {
+        "id": "8f7fdcbe6c4776e878da5c75e48a2ab649f57e4e",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/348db5abd3097b3d3010b5f110322300/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "8244",
+          "name": "Giacomo Puccini",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": [
+        {
+         "node": {
+          "id": "1638104",
+          "name": "Luigi Illica",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "node": {
+          "id": "1641262",
+          "name": "Giuseppe Giacosa",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "1031258",
+          "name": "Nicolai Ghiaurov",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "96136",
+          "name": "Rolando Panerai",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "13896",
+          "name": "Luciano Pavarotti",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "8244",
+          "name": "Giacomo Puccini",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 1136848,
+        "MP3_320": 2842121,
+        "FLAC": 5317327,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "3298555101",
+     "node": {
+      "id": "3298555101",
+      "title": "Puccini: La bohème, Act II: Oh! ... Essa! ... Musetta! (2024 Remaster)",
+      "ISRC": "GBF072440014",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 14
+      },
+      "duration": 210,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.40052,
+      "gain": -17.3,
+      "album": {
+       "id": "734173451",
+       "displayTitle": "Puccini: La bohème (2024 Remaster)",
+       "cover": {
+        "id": "8f7fdcbe6c4776e878da5c75e48a2ab649f57e4e",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/348db5abd3097b3d3010b5f110322300/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "8244",
+          "name": "Giacomo Puccini",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": [
+        {
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "authors": {
+       "edges": [
+        {
+         "node": {
+          "id": "1638104",
+          "name": "Luigi Illica",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "node": {
+          "id": "1641262",
+          "name": "Giuseppe Giacosa",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "13896",
+          "name": "Luciano Pavarotti",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "4498878",
+          "name": "Gianni Maffeo",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "1031258",
+          "name": "Nicolai Ghiaurov",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "96136",
+          "name": "Rolando Panerai",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "4338355",
+          "name": "Michel Sénéchal",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "4391006",
+          "name": "Elizabeth Harwood",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "143919",
+          "name": "Schöneberger Sängerknaben",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "149598",
+          "name": "Chor der Deutschen Oper Berlin",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "168632",
+          "name": "Berliner Philharmoniker",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "70476",
+          "name": "Herbert von Karajan",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 3377109,
+        "MP3_320": 8442774,
+        "FLAC": 17660504,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ },
+ "1075582252": {
+  "id": "1075582252",
+  "displayTitle": "Christmas with King's",
+  "type": "ALBUM",
+  "cover": {
+   "id": "636627100e583865af9f58178800a4ac08b45b31",
+   "urls": [
+    "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+   ]
+  },
+  "label": "Warner Classics",
+  "contributors": {
+   "edges": [
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "210695",
+      "name": "Choir of King's College, Cambridge",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "240500",
+      "name": "Sir David Willcocks",
+      "__typename": "Artist"
+     }
+    },
+    {
+     "roles": [
+      "MAIN"
+     ],
+     "node": {
+      "id": "241116",
+      "name": "Philip Ledger",
+      "__typename": "Artist"
+     }
+    }
+   ]
+  },
+  "releaseDate": "2017-01-01T00:00:00.000Z",
+  "duration": 3600,
+  "tracksCount": 6,
+  "discsCount": 1,
+  "isExplicit": false,
+  "isTakenDown": false,
+  "isFavorite": false,
+  "fallback": null,
+  "url": {
+   "webUrl": "https://www.deezer.com/album/1075582252",
+   "__typename": "Url"
+  },
+  "copyright": null,
+  "fansCount": 0,
+  "subtypes": {
+   "isStudio": true,
+   "isLive": false,
+   "isCompilation": false,
+   "isKaraoke": false
+  },
+  "tracks": {
+   "edges": [
+    {
+     "cursor": "4277959292",
+     "node": {
+      "id": "4277959292",
+      "title": "Bach, JS: In dulci jubilo, BWV 368",
+      "ISRC": "GBAYC8905794",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 1
+      },
+      "duration": 51,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.53355,
+      "gain": -21.4,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "1900",
+          "name": "Johann Sebastian Bach",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 832155,
+        "MP3_320": 2080391,
+        "FLAC": 4090299,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "4277959302",
+     "node": {
+      "id": "4277959302",
+      "title": "Ord: Adam Lay Ybounden",
+      "ISRC": "GBAYD8700859",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 2
+      },
+      "duration": 68,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.56381,
+      "gain": -23.2,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "2036011",
+          "name": "Boris Ord",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "241116",
+          "name": "Philip Ledger",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "241116",
+          "name": "Philip Ledger",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 1089245,
+        "MP3_320": 2753339,
+        "FLAC": 5262998,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "4277959342",
+     "node": {
+      "id": "4277959342",
+      "title": "Angelus ad Virginem",
+      "ISRC": "GBAYD9100522",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 6
+      },
+      "duration": 83,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.5293,
+      "gain": 2.45,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "3413981",
+          "name": "Philippe Le Chancelier",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 1332034,
+        "MP3_320": 3330088,
+        "FLAC": 5937036,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "4277959352",
+     "node": {
+      "id": "4277959352",
+      "title": "Holst, I: That Lord That Lay in Assë Stall",
+      "ISRC": "GBAYD9100530",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 7
+      },
+      "duration": 92,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.49139,
+      "gain": 3.59,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "3392691",
+          "name": "Imogen Holst",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 1485008,
+        "MP3_320": 3712521,
+        "FLAC": 6506463,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "4277959372",
+     "node": {
+      "id": "4277959372",
+      "title": "Britten: A Ceremony of Carols, Op. 28: II. Wolcum Yole!",
+      "ISRC": "GBAYC0400325",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 9
+      },
+      "duration": 83,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.27119,
+      "gain": -20.8,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "95239",
+          "name": "Benjamin Britten",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "FEATURED"
+         ],
+         "node": {
+          "id": "1182317",
+          "name": "Osian Ellis",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 1342901,
+        "MP3_320": 3357256,
+        "FLAC": 6385115,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    },
+    {
+     "cursor": "4277959382",
+     "node": {
+      "id": "4277959382",
+      "title": "Britten: A Ceremony of Carols, Op. 28: III. There Is No Rose",
+      "ISRC": "GBAYC0400326",
+      "diskInfo": {
+       "diskNumber": 1,
+       "trackNumber": 10
+      },
+      "duration": 141,
+      "isExplicit": false,
+      "isFavorite": false,
+      "isBannedFromRecommendation": false,
+      "popularity": 1.11934,
+      "gain": -26.2,
+      "album": {
+       "id": "1075582252",
+       "displayTitle": "Sacred Music Jewels",
+       "cover": {
+        "id": "636627100e583865af9f58178800a4ac08b45b31",
+        "urls": [
+         "https://cdn-images.dzcdn.net/images/cover/f052c3cf603a90b1f34fbc38a48f8760/500x500-000000-80-0-0.jpg"
+        ]
+       }
+      },
+      "composers": {
+       "edges": [
+        {
+         "node": {
+          "id": "95239",
+          "name": "Benjamin Britten",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "conductors": {
+       "edges": [
+        {
+         "node": {
+          "id": "240500",
+          "name": "Sir David Willcocks",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "orchestras": {
+       "edges": []
+      },
+      "authors": {
+       "edges": []
+      },
+      "contributors": {
+       "edges": [
+        {
+         "roles": [
+          "MAIN"
+         ],
+         "node": {
+          "id": "210695",
+          "name": "Choir of King's College, Cambridge",
+          "__typename": "Artist"
+         }
+        },
+        {
+         "roles": [
+          "FEATURED"
+         ],
+         "node": {
+          "id": "1182317",
+          "name": "Osian Ellis",
+          "__typename": "Artist"
+         }
+        }
+       ]
+      },
+      "media": {
+       "estimatedSizes": {
+        "MP3_128": 2267009,
+        "MP3_320": 5667525,
+        "FLAC": 10045422,
+        "FLAC_24": null
+       },
+       "rights": {
+        "sub": {
+         "available": true
+        }
+       }
+      }
+     }
+    }
+   ],
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": null
+   }
+  }
+ }
+}

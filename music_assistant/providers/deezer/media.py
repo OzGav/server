@@ -44,6 +44,7 @@ from music_assistant.helpers.external_ids import (
 from music_assistant.helpers.podcast_parsers import rank_episodes_by_date
 from music_assistant.models.music_provider import ARTIST_ALBUMS_LIMIT
 
+from .classical import is_classical_album
 from .constants import (
     AUDIOBOOK_CHAPTERS_PAGE_SIZE,
     AUDIOBOOK_METADATA_VERSION,
@@ -51,6 +52,7 @@ from .constants import (
     AUTHOR_NEWEST_RELEASES,
     BOOKMARKS_CACHE_SECONDS,
     FAVORITES_PAGE_SIZE,
+    PARSED_ITEM_CACHE_CHECKSUM,
     PERSONAL_ALBUM_PREFIX,
     PERSONAL_ARTIST_PREFIX,
     PERSONAL_METADATA_VERSION,
@@ -562,7 +564,7 @@ class DeezerMediaManager:
         apply_web_url(item, result)
         return item
 
-    @use_cache(3600 * 24 * 30, allow_expired_cache=True, cache_checksum=PERSONAL_METADATA_VERSION)
+    @use_cache(3600 * 24 * 30, allow_expired_cache=True, cache_checksum=PARSED_ITEM_CACHE_CHECKSUM)
     async def get_album(self, prov_album_id: str) -> Album:
         """Get full album details by id."""
         if prov_album_id.startswith(PERSONAL_ALBUM_PREFIX):
@@ -583,7 +585,7 @@ class DeezerMediaManager:
         apply_web_url(item, result)
         return item
 
-    @use_cache(3600 * 24 * 30, allow_expired_cache=True, cache_checksum=PERSONAL_METADATA_VERSION)
+    @use_cache(3600 * 24 * 30, allow_expired_cache=True, cache_checksum=PARSED_ITEM_CACHE_CHECKSUM)
     async def get_track(self, prov_track_id: str) -> Track:
         """Get full track details by id."""
         try:
@@ -673,7 +675,7 @@ class DeezerMediaManager:
 
     # -- Content getters --
 
-    @use_cache(3600 * 24 * 30, allow_expired_cache=True)
+    @use_cache(3600 * 24 * 30, allow_expired_cache=True, cache_checksum=PARSED_ITEM_CACHE_CHECKSUM)
     async def get_album_tracks(self, prov_album_id: str) -> list[Track]:
         """Get all tracks in an album."""
         if prov_album_id.startswith(PERSONAL_ALBUM_PREFIX):
@@ -691,8 +693,10 @@ class DeezerMediaManager:
             if result is None:
                 break
             all_edges.extend(result.tracks.edges)
+        # whether the album is classical is decided by all of its tracks together
+        classical_album = is_classical_album([x.node for x in all_edges if x.node is not None])
         return [
-            parse_track(self.provider, edge.node, position=idx)
+            parse_track(self.provider, edge.node, position=idx, classical_album=classical_album)
             for idx, edge in enumerate(all_edges, 1)
             if edge.node is not None
         ]
