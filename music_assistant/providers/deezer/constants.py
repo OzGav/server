@@ -24,6 +24,8 @@ PERSONAL_ALBUM_PREFIX = "personal_album_"
 
 # Bump when personal-item parsing changes to invalidate cached parsed items.
 PERSONAL_METADATA_VERSION = "2"
+# Bump when the parsed form of a cached album or track changes, so cached items are parsed again
+PARSED_ITEM_CACHE_CHECKSUM = f"{PERSONAL_METADATA_VERSION}_classical_v2"
 
 # -- Audiobook authors --
 
