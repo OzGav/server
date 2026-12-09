@@ -98,6 +98,7 @@ mass = "music_assistant.__main__:main"
 # translations/*.json are machine-translated locale files (Lokalise); foreign words aren't typos
 # tidal fixtures are captured API responses; foreign album/track titles aren't typos
 # dr_lyd fixtures are captured API responses, in Danish
+# idagio fixtures are captured API responses; foreign work and movement titles aren't typos
 # instructions/*.instructions.md quotes reviewer comments verbatim (incl. their original typos)
 ignore-words-list = "provid,hass,followings,childs,explict,additionals,commitish,nam,connexion,claus,childrens,speaches,overal,trun,weill,"
 skip = """*.js,*.svg,\
@@ -107,6 +108,7 @@ music_assistant/helpers/resources/genres/genre_mapping.json,\
 music_assistant/providers/sonic_analysis/vendored_clap/**,\
 music_assistant/translations/*.json,\
 tests/providers/dr_lyd/fixtures/**,\
+tests/providers/idagio/fixtures/**,\
 tests/providers/tidal/fixtures/**,\
 NOTICE,\
 """
