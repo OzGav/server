@@ -899,6 +899,7 @@ Records of the substantive design questions that came up during drafting and the
    - how an IDAGIO work joins a MusicBrainz work later, so the library does not end up with two copies of one work
    - whether the same rule then applies to other sources with ids of their own, and if not, why IDAGIO is different
    - direction decided in #174 (works, MusicBrainz first); composers still open
+   - the movement list for a work page (checked 2026-12-09 on the Mozart Requiem): every recording answer lists all of IDAGIO's pieces for the work, not only the ones recorded, so the full list is there. But it holds every way any recording split the work, such as "Dies irae – Tuba mirum – … – Lacrimosa" as one piece beside the six single ones, and even an audio documentary as a part (27 pieces for 14 recorded movements). Before building, check how common this is on more works and decide how combined pieces and extras are kept off the movement list
    - first check done (2026-12-09). On seven albums both services have (about 80 works, 360 tracks), no IDAGIO work merged two MusicBrainz works and none was split by IDAGIO. Two points matter for a join. IDAGIO's work can be the member of a set that MusicBrainz groups above it, and IDAGIO folds arrangements into the work with a suffix. One entry was imprecise (Les Préludes given as the orchestral S 97 for the two-piano version). Details in classical-tools/idagio-research.md
 
 ## References
