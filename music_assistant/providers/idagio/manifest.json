@@ -1,0 +1,12 @@
+{
+  "type": "music",
+  "domain": "idagio",
+  "stage": "beta",
+  "name": "IDAGIO",
+  "description": "Stream IDAGIO's classical music catalogue, with works, movements and performers.",
+  "codeowners": ["@OzGav"],
+  "provides": ["artist", "album", "track"],
+  "requirements": ["pycryptodome==3.24.0"],
+  "documentation": "https://music-assistant.io/music-providers/idagio/",
+  "multi_instance": true
+}

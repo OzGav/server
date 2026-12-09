@@ -1,0 +1,53 @@
+{
+ "id": 33238470,
+ "strippedTitle": "Scene I.",
+ "title": "II. Scene I.",
+ "popularTitle": null,
+ "subtitle": null,
+ "structuralSubtitle": null,
+ "pieceName": null,
+ "position": 1,
+ "number": null,
+ "descriptionName": null,
+ "workpart": {
+  "id": 33238464,
+  "title": "Act I",
+  "isOverture": false,
+  "position": 0,
+  "work": {
+   "id": 33238459,
+   "title": "A Midsummer Night's Dream op. 61 MWV M 13 (Incidental Music and Play)",
+   "popularTitle": "",
+   "subtitle": null,
+   "structuralSubtitle": "",
+   "isArrangement": false,
+   "isOriginalWork": true,
+   "isCompleteWork": true,
+   "composer": {
+    "id": 61309,
+    "kind": "person",
+    "name": "Felix Mendelssohn Bartholdy",
+    "forename": "Felix",
+    "surname": "Mendelssohn Bartholdy"
+   },
+   "catalogueId": "",
+   "number": null,
+   "opusNumber": "",
+   "authors": [
+    {
+     "key": "composer",
+     "authorType": "Composer",
+     "persons": [
+      {
+       "id": 61309,
+       "name": "Felix Mendelssohn Bartholdy",
+       "forename": "Felix",
+       "surname": "Mendelssohn Bartholdy"
+      }
+     ]
+    }
+   ],
+   "compositionYear": null
+  }
+ }
+}

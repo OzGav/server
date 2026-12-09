@@ -1,0 +1,480 @@
+{
+ "artists": {
+  "persons": [],
+  "ensembles": []
+ },
+ "music": {
+  "recordings": [],
+  "pieces": [],
+  "works": [
+   {
+    "id": "13687638",
+    "title": {
+     "title": "Requiem in D minor KV 626 (completed by F. Beyer)",
+     "popularTitle": "",
+     "subtitle": "",
+     "structuralSubtitle": ""
+    },
+    "composers": [
+     {
+      "id": "61251",
+      "forename": "Wolfgang Amadeus",
+      "surname": "Mozart",
+      "name": "Wolfgang Amadeus Mozart",
+      "functions": [
+       "composer"
+      ],
+      "kind": "person"
+     }
+    ],
+    "authors": [
+     {
+      "key": "completion",
+      "authorType": "Completion",
+      "persons": [
+       {
+        "id": "64703",
+        "forename": "Franz",
+        "surname": "Beyer",
+        "name": "Franz Beyer"
+       }
+      ]
+     },
+     {
+      "key": "composer",
+      "authorType": "Composer",
+      "persons": [
+       {
+        "id": "61251",
+        "forename": "Wolfgang Amadeus",
+        "surname": "Mozart",
+        "name": "Wolfgang Amadeus Mozart"
+       }
+      ]
+     }
+    ],
+    "kind": "work"
+   }
+  ]
+ },
+ "albums": [
+  {
+   "id": "b0e3fbe1-3dfe-4d54-a7aa-92e03551dd72",
+   "title": "Mozart: Requiem; Kyrie in D minor",
+   "upc": "00028942019720",
+   "kind": "album",
+   "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028942019720/main.jpg",
+   "participants": [
+    {
+     "id": "11134492",
+     "type": "soloist",
+     "name": "Barbara Bonney",
+     "ensemble": null,
+     "person": {
+      "forename": "Barbara",
+      "surname": "Bonney",
+      "instrument": "Soprano",
+      "instrumentID": "3232"
+     }
+    },
+    {
+     "id": "11154111",
+     "type": "soloist",
+     "name": "Anne Sofie von Otter",
+     "ensemble": null,
+     "person": {
+      "forename": "Anne Sofie",
+      "surname": "von Otter",
+      "instrument": "Alto",
+      "instrumentID": "639"
+     }
+    },
+    {
+     "id": "15758317",
+     "type": "soloist",
+     "name": "Susan Addison",
+     "ensemble": null,
+     "person": {
+      "forename": "Susan",
+      "surname": "Addison",
+      "instrument": "Trombone",
+      "instrumentID": "3304"
+     }
+    },
+    {
+     "id": "26828633",
+     "type": "soloist",
+     "name": "Hans-Peter Blochwitz",
+     "ensemble": null,
+     "person": {
+      "forename": "Hans-Peter",
+      "surname": "Blochwitz",
+      "instrument": "Tenor",
+      "instrumentID": "642"
+     }
+    },
+    {
+     "id": "12171297",
+     "type": "soloist",
+     "name": "Sir Willard White",
+     "ensemble": null,
+     "person": {
+      "forename": "Sir Willard",
+      "surname": "White",
+      "instrument": "Bass",
+      "instrumentID": "3247"
+     }
+    },
+    {
+     "id": "11674176",
+     "type": "conductor",
+     "name": "Sir John Eliot Gardiner",
+     "ensemble": null,
+     "person": {
+      "forename": "Sir John Eliot",
+      "surname": "Gardiner",
+      "instrument": "Choirmaster",
+      "instrumentID": "11522347"
+     }
+    },
+    {
+     "id": "11662547",
+     "type": "ensemble",
+     "name": "English Baroque Soloists",
+     "ensemble": {
+      "function": "instrumental-ensemble"
+     },
+     "person": null
+    },
+    {
+     "id": "11662581",
+     "type": "ensemble",
+     "name": "Monteverdi Choir",
+     "ensemble": {
+      "function": "choir"
+     },
+     "person": null
+    },
+    {
+     "id": "61251",
+     "type": "composer",
+     "name": "Wolfgang Amadeus Mozart",
+     "ensemble": null,
+     "person": {
+      "forename": "Wolfgang Amadeus",
+      "surname": "Mozart",
+      "instrument": null,
+      "instrumentID": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "95541a44-b55f-4f25-861b-68e61deba38a",
+   "title": "Mozart: Requiem",
+   "upc": "3149020950630",
+   "kind": "album",
+   "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/3149020950630/main.jpg",
+   "participants": [
+    {
+     "id": "10877930",
+     "type": "composer",
+     "name": "Anonymous (Gregorian Chant)",
+     "ensemble": null,
+     "person": {
+      "forename": " ",
+      "surname": "Anonymous (Gregorian Chant)",
+      "instrument": null,
+      "instrumentID": null
+     }
+    },
+    {
+     "id": "46244730",
+     "type": "soloist",
+     "name": "Chadi  Lazreq",
+     "ensemble": null,
+     "person": {
+      "forename": "Chadi ",
+      "surname": "Lazreq",
+      "instrument": "Voice",
+      "instrumentID": "1017635"
+     }
+    },
+    {
+     "id": "43028735",
+     "type": "soloist",
+     "name": "Laurence  Kilsby",
+     "ensemble": null,
+     "person": {
+      "forename": "Laurence ",
+      "surname": "Kilsby",
+      "instrument": "Tenor",
+      "instrumentID": "642"
+     }
+    },
+    {
+     "id": "43663256",
+     "type": "soloist",
+     "name": "Ying  Fang",
+     "ensemble": null,
+     "person": {
+      "forename": "Ying ",
+      "surname": "Fang",
+      "instrument": "Soprano",
+      "instrumentID": "3232"
+     }
+    },
+    {
+     "id": "45007595",
+     "type": "soloist",
+     "name": "Beth Taylor",
+     "ensemble": null,
+     "person": {
+      "forename": "Beth",
+      "surname": "Taylor",
+      "instrument": "Mezzo Soprano",
+      "instrumentID": "3235"
+     }
+    },
+    {
+     "id": "32587895",
+     "type": "soloist",
+     "name": "Alex Rosen",
+     "ensemble": null,
+     "person": {
+      "forename": "Alex",
+      "surname": "Rosen",
+      "instrument": "Bass",
+      "instrumentID": "3247"
+     }
+    },
+    {
+     "id": "13810920",
+     "type": "conductor",
+     "name": "Raphaël Pichon",
+     "ensemble": null,
+     "person": {
+      "forename": "Raphaël",
+      "surname": "Pichon",
+      "instrument": null,
+      "instrumentID": null
+     }
+    },
+    {
+     "id": "13810927",
+     "type": "ensemble",
+     "name": "Pygmalion",
+     "ensemble": {
+      "function": "chamber-music-ensemble"
+     },
+     "person": null
+    },
+    {
+     "id": "61251",
+     "type": "composer",
+     "name": "Wolfgang Amadeus Mozart",
+     "ensemble": null,
+     "person": {
+      "forename": "Wolfgang Amadeus",
+      "surname": "Mozart",
+      "instrument": null,
+      "instrumentID": null
+     }
+    }
+   ]
+  }
+ ],
+ "playlists": [],
+ "top_hits": [
+  {
+   "id": "61251",
+   "forename": "Wolfgang Amadeus",
+   "surname": "Mozart",
+   "name": "Wolfgang Amadeus Mozart",
+   "functions": [
+    "composer"
+   ],
+   "kind": "person"
+  },
+  {
+   "id": "622212",
+   "title": {
+    "title": "Requiem in D minor KV 626",
+    "popularTitle": "",
+    "subtitle": "",
+    "structuralSubtitle": ""
+   },
+   "composers": [
+    {
+     "id": "61251",
+     "forename": "Wolfgang Amadeus",
+     "surname": "Mozart",
+     "name": "Wolfgang Amadeus Mozart",
+     "functions": [
+      "composer"
+     ],
+     "kind": "person"
+    }
+   ],
+   "authors": [
+    {
+     "key": "composer",
+     "authorType": "Composer",
+     "persons": [
+      {
+       "id": "61251",
+       "forename": "Wolfgang Amadeus",
+       "surname": "Mozart",
+       "name": "Wolfgang Amadeus Mozart"
+      }
+     ]
+    },
+    {
+     "key": "completion",
+     "authorType": "Completion",
+     "persons": [
+      {
+       "id": "11945134",
+       "forename": "Franz Xaver",
+       "surname": "Süssmayr",
+       "name": "Franz Xaver Süssmayr"
+      }
+     ]
+    }
+   ],
+   "kind": "work"
+  },
+  {
+   "id": "e992652e-4ad1-44df-92a0-7fca517dcd61",
+   "title": "Mozart: Requiem",
+   "upc": "00028946318126",
+   "kind": "album",
+   "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028946318126/main.jpg",
+   "participants": [
+    {
+     "id": "10928091",
+     "type": "soloist",
+     "name": "Rachel Harnisch",
+     "ensemble": null,
+     "person": {
+      "forename": "Rachel",
+      "surname": "Harnisch",
+      "instrument": "Soprano",
+      "instrumentID": "3232"
+     }
+    },
+    {
+     "id": "12113583",
+     "type": "soloist",
+     "name": "Sara Mingardo",
+     "ensemble": null,
+     "person": {
+      "forename": "Sara",
+      "surname": "Mingardo",
+      "instrument": "Mezzo Soprano",
+      "instrumentID": "3235"
+     }
+    },
+    {
+     "id": "10959326",
+     "type": "soloist",
+     "name": "Michael Schade",
+     "ensemble": null,
+     "person": {
+      "forename": "Michael",
+      "surname": "Schade",
+      "instrument": "Tenor",
+      "instrumentID": "642"
+     }
+    },
+    {
+     "id": "12078860",
+     "type": "soloist",
+     "name": "Bryn Terfel",
+     "ensemble": null,
+     "person": {
+      "forename": "Bryn",
+      "surname": "Terfel",
+      "instrument": "Bass-baritone",
+      "instrumentID": "3244"
+     }
+    },
+    {
+     "id": "11212637",
+     "type": "soloist",
+     "name": "Karita Mattila",
+     "ensemble": null,
+     "person": {
+      "forename": "Karita",
+      "surname": "Mattila",
+      "instrument": "Soprano",
+      "instrumentID": "3232"
+     }
+    },
+    {
+     "id": "11400604",
+     "type": "ensemble",
+     "name": "Radiokören",
+     "ensemble": {
+      "function": "choir"
+     },
+     "person": null
+    },
+    {
+     "id": "11329857",
+     "type": "soloist",
+     "name": "Kay Johannsen",
+     "ensemble": null,
+     "person": {
+      "forename": "Kay",
+      "surname": "Johannsen",
+      "instrument": "Organ",
+      "instrumentID": "3262"
+     }
+    },
+    {
+     "id": "2953",
+     "type": "ensemble",
+     "name": "Berliner Philharmoniker",
+     "ensemble": {
+      "function": "orchestra"
+     },
+     "person": null
+    },
+    {
+     "id": "11212852",
+     "type": "conductor",
+     "name": "Claudio Abbado",
+     "ensemble": null,
+     "person": {
+      "forename": "Claudio",
+      "surname": "Abbado",
+      "instrument": "Fortepiano",
+      "instrumentID": "11248989"
+     }
+    },
+    {
+     "id": "61251",
+     "type": "composer",
+     "name": "Wolfgang Amadeus Mozart",
+     "ensemble": null,
+     "person": {
+      "forename": "Wolfgang Amadeus",
+      "surname": "Mozart",
+      "instrument": null,
+      "instrumentID": null
+     }
+    }
+   ]
+  }
+ ],
+ "order": [
+  "persons",
+  "ensembles",
+  "playlists",
+  "albums",
+  "works",
+  "recordings",
+  "pieces"
+ ]
+}
