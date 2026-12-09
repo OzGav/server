@@ -897,6 +897,7 @@ Records of the substantive design questions that came up during drafting and the
    - check IDAGIO's work data against MusicBrainz on albums both have, for wrong or merged works
    - how an IDAGIO work joins a MusicBrainz work later, so the library does not end up with two copies of one work
    - whether the same rule then applies to other sources with ids of their own, and if not, why IDAGIO is different
+   - first check done (2026-12-09). On seven albums both services have (about 80 works, 360 tracks), no IDAGIO work merged two MusicBrainz works and none was split by IDAGIO. Two points matter for a join. IDAGIO's work can be the member of a set that MusicBrainz groups above it, and IDAGIO folds arrangements into the work with a suffix. One entry was imprecise (Les Préludes given as the orchestral S 97 for the two-piano version). Details in classical-tools/idagio-research.md
 
 ## References
 
