@@ -61,6 +61,9 @@ APP_VAR_NAMES = (
     "lastfm_api_key",
     "lastfm_api_secret",
     "acoustid_api_key",
+    "idagio_client_id",
+    "idagio_client_secret",
+    "idagio_decrypt_key",
 )
 
 # Fixed tag mixed into the per-key keystream. Combined with the per-build random salt stored

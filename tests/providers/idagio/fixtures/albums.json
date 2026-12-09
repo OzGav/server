@@ -1,0 +1,1594 @@
+{
+ "mozart": {
+  "uuid": "b0e3fbe1-3dfe-4d54-a7aa-92e03551dd72",
+  "upc": "00028942019720",
+  "copyright": "1987 Universal International Music B.V.",
+  "copyrightYear": 1987,
+  "participants": [
+   {
+    "id": 11674176,
+    "type": "conductor",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Sir John Eliot Gardiner",
+    "person": {
+     "instrument": "Choirmaster",
+     "instrumentId": 11522347,
+     "forename": "Sir John Eliot",
+     "surname": "Gardiner"
+    }
+   },
+   {
+    "id": 11134492,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 0.9333333333333333,
+    "name": "Barbara Bonney",
+    "person": {
+     "instrument": "Soprano",
+     "instrumentId": 3232,
+     "forename": "Barbara",
+     "surname": "Bonney"
+    }
+   },
+   {
+    "id": 11154111,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 0.9333333333333333,
+    "name": "Anne Sofie von Otter",
+    "person": {
+     "instrument": "Alto",
+     "instrumentId": 639,
+     "forename": "Anne Sofie",
+     "surname": "von Otter"
+    }
+   },
+   {
+    "id": 15758317,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 0.9333333333333333,
+    "name": "Susan Addison",
+    "person": {
+     "instrument": "Trombone",
+     "instrumentId": 3304,
+     "forename": "Susan",
+     "surname": "Addison"
+    }
+   },
+   {
+    "id": 26828633,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 0.9333333333333333,
+    "name": "Hans-Peter Blochwitz",
+    "person": {
+     "instrument": "Tenor",
+     "instrumentId": 642,
+     "forename": "Hans-Peter",
+     "surname": "Blochwitz"
+    }
+   },
+   {
+    "id": 12171297,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 0.9333333333333333,
+    "name": "Sir Willard White",
+    "person": {
+     "instrument": "Bass",
+     "instrumentId": 3247,
+     "forename": "Sir Willard",
+     "surname": "White"
+    }
+   },
+   {
+    "id": 11662547,
+    "type": "ensemble",
+    "ensemble": {
+     "function": "instrumental-ensemble"
+    },
+    "person": null,
+    "participation": 1,
+    "name": "English Baroque Soloists"
+   },
+   {
+    "id": 11662581,
+    "type": "ensemble",
+    "ensemble": {
+     "function": "choir"
+    },
+    "person": null,
+    "participation": 1,
+    "name": "Monteverdi Choir"
+   },
+   {
+    "id": 61251,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Wolfgang Amadeus Mozart",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Wolfgang Amadeus",
+     "surname": "Mozart"
+    }
+   }
+  ],
+  "publishDate": "1987-01-01",
+  "title": "Mozart: Requiem; Kyrie in D minor",
+  "description": "",
+  "longDescription": "",
+  "id": "b0e3fbe1-3dfe-4d54-a7aa-92e03551dd72",
+  "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028942019720/main.jpg",
+  "tracks": [
+   {
+    "id": 19902029,
+    "duration": 272,
+    "position": 2,
+    "isrcs": [
+     "NLA508542001"
+    ],
+    "piece": {
+     "id": 622341,
+     "position": 0,
+     "title": "Requiem aeternam",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 622226,
+      "isOverture": false,
+      "position": 1,
+      "title": "Introitus",
+      "work": {
+       "id": 622212,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61251,
+           "name": "Wolfgang Amadeus Mozart",
+           "forename": "Wolfgang Amadeus",
+           "surname": "Mozart"
+          }
+         ]
+        },
+        {
+         "key": "completion",
+         "authorType": "Completion",
+         "persons": [
+          {
+           "id": 11945134,
+           "name": "Franz Xaver Süssmayr",
+           "forename": "Franz Xaver",
+           "surname": "Süssmayr"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61251,
+        "kind": "person",
+        "name": "Wolfgang Amadeus Mozart",
+        "forename": "Wolfgang Amadeus",
+        "surname": "Mozart"
+       },
+       "compositionYear": "1791",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "title": "Requiem in D minor KV 626"
+      }
+     }
+    },
+    "recording": {
+     "conductor": {
+      "id": 11674176,
+      "kind": "person",
+      "name": "Sir John Eliot Gardiner",
+      "forename": "Sir John Eliot",
+      "surname": "Gardiner"
+     },
+     "ensembles": [
+      {
+       "id": 11662547,
+       "kind": "ensemble",
+       "name": "English Baroque Soloists"
+      },
+      {
+       "id": 11662581,
+       "kind": "ensemble",
+       "name": "Monteverdi Choir"
+      }
+     ],
+     "id": 19902014,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2013",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 11134492,
+        "kind": "person",
+        "name": "Barbara Bonney",
+        "forename": "Barbara",
+        "surname": "Bonney"
+       },
+       "instrument": {
+        "id": 3232,
+        "title": "Soprano"
+       }
+      },
+      {
+       "person": {
+        "id": 11154111,
+        "kind": "person",
+        "name": "Anne Sofie von Otter",
+        "forename": "Anne Sofie",
+        "surname": "von Otter"
+       },
+       "instrument": {
+        "id": 639,
+        "title": "Alto"
+       }
+      },
+      {
+       "person": {
+        "id": 15758317,
+        "kind": "person",
+        "name": "Susan Addison",
+        "forename": "Susan",
+        "surname": "Addison"
+       },
+       "instrument": {
+        "id": 3304,
+        "title": "Trombone"
+       }
+      },
+      {
+       "person": {
+        "id": 26828633,
+        "kind": "person",
+        "name": "Hans-Peter Blochwitz",
+        "forename": "Hans-Peter",
+        "surname": "Blochwitz"
+       },
+       "instrument": {
+        "id": 642,
+        "title": "Tenor"
+       }
+      },
+      {
+       "person": {
+        "id": 12171297,
+        "kind": "person",
+        "name": "Sir Willard White",
+        "forename": "Sir Willard",
+        "surname": "White"
+       },
+       "instrument": {
+        "id": 3247,
+        "title": "Bass"
+       }
+      }
+     ],
+     "work": {
+      "id": 622212
+     }
+    }
+   },
+   {
+    "id": 19902044,
+    "duration": 106,
+    "position": 4,
+    "isrcs": [
+     "NLA508542003"
+    ],
+    "piece": {
+     "id": 622273,
+     "position": 0,
+     "title": "Dies irae",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 622236,
+      "isOverture": false,
+      "position": 3,
+      "title": "Sequentia",
+      "work": {
+       "id": 622212,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61251,
+           "name": "Wolfgang Amadeus Mozart",
+           "forename": "Wolfgang Amadeus",
+           "surname": "Mozart"
+          }
+         ]
+        },
+        {
+         "key": "completion",
+         "authorType": "Completion",
+         "persons": [
+          {
+           "id": 11945134,
+           "name": "Franz Xaver Süssmayr",
+           "forename": "Franz Xaver",
+           "surname": "Süssmayr"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61251,
+        "kind": "person",
+        "name": "Wolfgang Amadeus Mozart",
+        "forename": "Wolfgang Amadeus",
+        "surname": "Mozart"
+       },
+       "compositionYear": "1791",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "title": "Requiem in D minor KV 626"
+      }
+     }
+    },
+    "recording": {
+     "conductor": {
+      "id": 11674176,
+      "kind": "person",
+      "name": "Sir John Eliot Gardiner",
+      "forename": "Sir John Eliot",
+      "surname": "Gardiner"
+     },
+     "ensembles": [
+      {
+       "id": 11662547,
+       "kind": "ensemble",
+       "name": "English Baroque Soloists"
+      },
+      {
+       "id": 11662581,
+       "kind": "ensemble",
+       "name": "Monteverdi Choir"
+      }
+     ],
+     "id": 19902014,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2013",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 11134492,
+        "kind": "person",
+        "name": "Barbara Bonney",
+        "forename": "Barbara",
+        "surname": "Bonney"
+       },
+       "instrument": {
+        "id": 3232,
+        "title": "Soprano"
+       }
+      },
+      {
+       "person": {
+        "id": 11154111,
+        "kind": "person",
+        "name": "Anne Sofie von Otter",
+        "forename": "Anne Sofie",
+        "surname": "von Otter"
+       },
+       "instrument": {
+        "id": 639,
+        "title": "Alto"
+       }
+      },
+      {
+       "person": {
+        "id": 15758317,
+        "kind": "person",
+        "name": "Susan Addison",
+        "forename": "Susan",
+        "surname": "Addison"
+       },
+       "instrument": {
+        "id": 3304,
+        "title": "Trombone"
+       }
+      },
+      {
+       "person": {
+        "id": 26828633,
+        "kind": "person",
+        "name": "Hans-Peter Blochwitz",
+        "forename": "Hans-Peter",
+        "surname": "Blochwitz"
+       },
+       "instrument": {
+        "id": 642,
+        "title": "Tenor"
+       }
+      },
+      {
+       "person": {
+        "id": 12171297,
+        "kind": "person",
+        "name": "Sir Willard White",
+        "forename": "Sir Willard",
+        "surname": "White"
+       },
+       "instrument": {
+        "id": 3247,
+        "title": "Bass"
+       }
+      }
+     ],
+     "work": {
+      "id": 622212
+     }
+    }
+   },
+   {
+    "id": 19902152,
+    "duration": 463,
+    "position": 1,
+    "isrcs": [
+     "NLA508542015"
+    ],
+    "piece": {
+     "id": 15213785,
+     "position": 0,
+     "title": "I. Kyrie. Andante maestoso",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 15213784,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 15213779,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61251,
+           "name": "Wolfgang Amadeus Mozart",
+           "forename": "Wolfgang Amadeus",
+           "surname": "Mozart"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61251,
+        "kind": "person",
+        "name": "Wolfgang Amadeus Mozart",
+        "forename": "Wolfgang Amadeus",
+        "surname": "Mozart"
+       },
+       "compositionYear": null,
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "title": "Kyrie in D minor KV 341"
+      }
+     }
+    },
+    "recording": {
+     "conductor": {
+      "id": 11674176,
+      "kind": "person",
+      "name": "Sir John Eliot Gardiner",
+      "forename": "Sir John Eliot",
+      "surname": "Gardiner"
+     },
+     "ensembles": [
+      {
+       "id": 11662547,
+       "kind": "ensemble",
+       "name": "English Baroque Soloists"
+      },
+      {
+       "id": 11662581,
+       "kind": "ensemble",
+       "name": "Monteverdi Choir"
+      }
+     ],
+     "id": 19902142,
+     "recordingDate": {
+      "fromKeyword": "℗",
+      "from": "1987",
+      "to": null
+     },
+     "soloists": [],
+     "work": {
+      "id": 15213779
+     }
+    }
+   }
+  ]
+ },
+ "mahler": {
+  "uuid": "efa3a925-c724-4171-a45e-826d52939a91",
+  "upc": "00028948691029",
+  "copyright": "",
+  "copyrightYear": 2026,
+  "participants": [
+   {
+    "id": 28179727,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 1,
+    "name": "André Schuen",
+    "person": {
+     "instrument": "Baritone",
+     "instrumentId": 3241,
+     "forename": "André",
+     "surname": "Schuen"
+    }
+   },
+   {
+    "id": 28180392,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Daniel Heide",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Daniel",
+     "surname": "Heide"
+    }
+   },
+   {
+    "id": 61400,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Gustav Mahler",
+    "person": {
+     "instrument": "Welte Mignon Piano Roll",
+     "instrumentId": 39977926,
+     "forename": "Gustav",
+     "surname": "Mahler"
+    }
+   }
+  ],
+  "publishDate": "2026-10-09",
+  "title": "Mahler: Lieder",
+  "description": "",
+  "longDescription": "",
+  "id": "efa3a925-c724-4171-a45e-826d52939a91",
+  "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028948691029/main.jpg",
+  "tracks": [
+   {
+    "id": 139761742,
+    "duration": 256,
+    "position": 1,
+    "isrcs": [
+     "DEN962600031"
+    ],
+    "piece": {
+     "id": 10941209,
+     "position": 0,
+     "title": "1. Wenn mein Schatz Hochzeit macht",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 10941204,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 10941193,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61400,
+           "name": "Gustav Mahler",
+           "forename": "Gustav",
+           "surname": "Mahler"
+          }
+         ]
+        },
+        {
+         "key": "text",
+         "authorType": "Text",
+         "persons": [
+          {
+           "id": 61400,
+           "name": "Gustav Mahler",
+           "forename": "Gustav",
+           "surname": "Mahler"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61400,
+        "kind": "person",
+        "name": "Gustav Mahler",
+        "forename": "Gustav",
+        "surname": "Mahler"
+       },
+       "compositionYear": "1884",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "Songs for Voice and Piano",
+       "subtitle": null,
+       "title": "Lieder eines fahrenden Gesellen (Version for Voice and Piano)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139761739,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2024",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 28179727,
+        "kind": "person",
+        "name": "André Schuen",
+        "forename": "André",
+        "surname": "Schuen"
+       },
+       "instrument": {
+        "id": 3241,
+        "title": "Baritone"
+       }
+      },
+      {
+       "person": {
+        "id": 28180392,
+        "kind": "person",
+        "name": "Daniel Heide",
+        "forename": "Daniel",
+        "surname": "Heide"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 10941193
+     }
+    }
+   },
+   {
+    "id": 139761743,
+    "duration": 251,
+    "position": 2,
+    "isrcs": [
+     "DEN962600032"
+    ],
+    "piece": {
+     "id": 10941214,
+     "position": 1,
+     "title": "2. Ging heut’ morgen übers Feld",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 10941204,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 10941193,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61400,
+           "name": "Gustav Mahler",
+           "forename": "Gustav",
+           "surname": "Mahler"
+          }
+         ]
+        },
+        {
+         "key": "text",
+         "authorType": "Text",
+         "persons": [
+          {
+           "id": 61400,
+           "name": "Gustav Mahler",
+           "forename": "Gustav",
+           "surname": "Mahler"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61400,
+        "kind": "person",
+        "name": "Gustav Mahler",
+        "forename": "Gustav",
+        "surname": "Mahler"
+       },
+       "compositionYear": "1884",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "Songs for Voice and Piano",
+       "subtitle": null,
+       "title": "Lieder eines fahrenden Gesellen (Version for Voice and Piano)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139761739,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2024",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 28179727,
+        "kind": "person",
+        "name": "André Schuen",
+        "forename": "André",
+        "surname": "Schuen"
+       },
+       "instrument": {
+        "id": 3241,
+        "title": "Baritone"
+       }
+      },
+      {
+       "person": {
+        "id": 28180392,
+        "kind": "person",
+        "name": "Daniel Heide",
+        "forename": "Daniel",
+        "surname": "Heide"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 10941193
+     }
+    }
+   }
+  ]
+ },
+ "source": {
+  "uuid": "f4e4d286-e59f-4c7b-9517-1f76c33dc02c",
+  "upc": "00028948690008",
+  "copyright": "2026 Deutsche Grammophon (DG)",
+  "copyrightYear": 2026,
+  "participants": [
+   {
+    "id": 136982858,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Justus Eichhorn",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Justus",
+     "surname": "Eichhorn"
+    }
+   },
+   {
+    "id": 66509,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.11538461538461539,
+    "name": "Carl Czerny",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Carl",
+     "surname": "Czerny"
+    }
+   },
+   {
+    "id": 62314,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.038461538461538464,
+    "name": "Antonio Vivaldi",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Antonio",
+     "surname": "Vivaldi"
+    }
+   },
+   {
+    "id": 61325,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.3076923076923077,
+    "name": "Franz Liszt",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Franz",
+     "surname": "Liszt"
+    }
+   },
+   {
+    "id": 61217,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.15384615384615385,
+    "name": "Johann Sebastian Bach",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Johann Sebastian",
+     "surname": "Bach"
+    }
+   },
+   {
+    "id": 136982858,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.15384615384615385,
+    "name": "Justus Eichhorn",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Justus",
+     "surname": "Eichhorn"
+    }
+   },
+   {
+    "id": 61309,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.038461538461538464,
+    "name": "Felix Mendelssohn Bartholdy",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Felix",
+     "surname": "Mendelssohn Bartholdy"
+    }
+   },
+   {
+    "id": 86371,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.038461538461538464,
+    "name": "Franz Schubert",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Franz",
+     "surname": "Schubert"
+    }
+   },
+   {
+    "id": 61467,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.11538461538461539,
+    "name": "Paul Hindemith",
+    "person": {
+     "instrument": "Welte Philharmonic Organ",
+     "instrumentId": 11088861,
+     "forename": "Paul",
+     "surname": "Hindemith"
+    }
+   },
+   {
+    "id": 1167527,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.038461538461538464,
+    "name": "Richard Strauss",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Richard",
+     "surname": "Strauss"
+    }
+   }
+  ],
+  "publishDate": "2026-09-11",
+  "title": "The Source",
+  "description": "",
+  "longDescription": "",
+  "id": "f4e4d286-e59f-4c7b-9517-1f76c33dc02c",
+  "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028948690008/main.jpg",
+  "tracks": [
+   {
+    "id": 139740786,
+    "duration": 79,
+    "position": 1,
+    "isrcs": [
+     "DEN962634301"
+    ],
+    "piece": {
+     "id": 139724887,
+     "position": 0,
+     "title": "Etude No. 14 in G minor",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 139724886,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 139724885,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 66509,
+           "name": "Carl Czerny",
+           "forename": "Carl",
+           "surname": "Czerny"
+          }
+         ]
+        },
+        {
+         "key": "arrangement",
+         "authorType": "Arrangement",
+         "persons": [
+          {
+           "id": 136982858,
+           "name": "Justus Eichhorn",
+           "forename": "Justus",
+           "surname": "Eichhorn"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 66509,
+        "kind": "person",
+        "name": "Carl Czerny",
+        "forename": "Carl",
+        "surname": "Czerny"
+       },
+       "compositionYear": "1845",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": null,
+       "subtitle": null,
+       "title": "The Art of Finger Dexterity, Studies for Piano op. 740: Etude No. 14 in G minor (Arr. J. Eichhorn)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139740784,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2026",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 136982858,
+        "kind": "person",
+        "name": "Justus Eichhorn",
+        "forename": "Justus",
+        "surname": "Eichhorn"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 139724885
+     }
+    }
+   },
+   {
+    "id": 139740796,
+    "duration": 178,
+    "position": 2,
+    "isrcs": [
+     "DEN962634313"
+    ],
+    "piece": {
+     "id": 136982862,
+     "position": 1,
+     "title": "Largo (Upright Version)",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 136982860,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 136982859,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 62314,
+           "name": "Antonio Vivaldi",
+           "forename": "Antonio",
+           "surname": "Vivaldi"
+          }
+         ]
+        },
+        {
+         "key": "arrangement",
+         "authorType": "Arrangement",
+         "persons": [
+          {
+           "id": 136982858,
+           "name": "Justus Eichhorn",
+           "forename": "Justus",
+           "surname": "Eichhorn"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 62314,
+        "kind": "person",
+        "name": "Antonio Vivaldi",
+        "forename": "Antonio",
+        "surname": "Vivaldi"
+       },
+       "compositionYear": "1720",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": null,
+       "subtitle": null,
+       "title": "Concerto for Piccolo (Flautino), Strings and Basso continuo in C major RV 443: II. Largo (Arr. J. Eichhorn for Piano)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139740794,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2026",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 136982858,
+        "kind": "person",
+        "name": "Justus Eichhorn",
+        "forename": "Justus",
+        "surname": "Eichhorn"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 136982859
+     }
+    }
+   },
+   {
+    "id": 139740792,
+    "duration": 83,
+    "position": 19,
+    "isrcs": [
+     "DEN962634302"
+    ],
+    "piece": {
+     "id": 16876432,
+     "position": 2,
+     "title": "Etude No. 19. Vivace \"Extension, the hand quiet\"",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 18551590,
+      "isOverture": false,
+      "position": 2,
+      "title": "Book 3",
+      "work": {
+       "id": 12429386,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 66509,
+           "name": "Carl Czerny",
+           "forename": "Carl",
+           "surname": "Czerny"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 66509,
+        "kind": "person",
+        "name": "Carl Czerny",
+        "forename": "Carl",
+        "surname": "Czerny"
+       },
+       "compositionYear": "1845",
+       "opusNumber": "op. 740",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "title": "The Art of Finger Dexterity, Studies for Piano op. 740"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139740790,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2026",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 136982858,
+        "kind": "person",
+        "name": "Justus Eichhorn",
+        "forename": "Justus",
+        "surname": "Eichhorn"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 12429386
+     }
+    }
+   },
+   {
+    "id": 139740812,
+    "duration": 175,
+    "position": 1,
+    "isrcs": [
+     "DEN962634324"
+    ],
+    "piece": {
+     "id": 139710480,
+     "position": 0,
+     "title": "Silent Fields",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 139710479,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 139710478,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 136982858,
+           "name": "Justus Eichhorn",
+           "forename": "Justus",
+           "surname": "Eichhorn"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 136982858,
+        "kind": "person",
+        "name": "Justus Eichhorn",
+        "forename": "Justus",
+        "surname": "Eichhorn"
+       },
+       "compositionYear": null,
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": null,
+       "subtitle": null,
+       "title": "Silent Fields"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139740810,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2026",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 136982858,
+        "kind": "person",
+        "name": "Justus Eichhorn",
+        "forename": "Justus",
+        "surname": "Eichhorn"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 139710478
+     }
+    }
+   }
+  ]
+ },
+ "tristan": {
+  "uuid": "2de879fa-cd28-4b08-87c7-02534911dcba",
+  "upc": "3701624512654",
+  "copyright": "2026 Alpha Classics",
+  "copyrightYear": 2026,
+  "participants": [
+   {
+    "id": 42606332,
+    "type": "soloist",
+    "ensemble": null,
+    "participation": 1,
+    "name": "Juliette Journaux",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Juliette",
+     "surname": "Journaux"
+    }
+   },
+   {
+    "id": 61329,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.14285714285714285,
+    "name": "Richard Wagner",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Richard",
+     "surname": "Wagner"
+    }
+   },
+   {
+    "id": 61437,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.14285714285714285,
+    "name": "Arnold Schoenberg",
+    "person": {
+     "instrument": "Speaker",
+     "instrumentId": 3253,
+     "forename": "Arnold",
+     "surname": "Schoenberg"
+    }
+   },
+   {
+    "id": 86705,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.35714285714285715,
+    "name": "Alexander von Zemlinsky",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Alexander von",
+     "surname": "Zemlinsky"
+    }
+   },
+   {
+    "id": 63631,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.07142857142857142,
+    "name": "Walter Braunfels",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Walter",
+     "surname": "Braunfels"
+    }
+   },
+   {
+    "id": 62358,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.07142857142857142,
+    "name": "Hugo Wolf",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Hugo",
+     "surname": "Wolf"
+    }
+   },
+   {
+    "id": 61325,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.07142857142857142,
+    "name": "Franz Liszt",
+    "person": {
+     "instrument": "Piano",
+     "instrumentId": 3256,
+     "forename": "Franz",
+     "surname": "Liszt"
+    }
+   },
+   {
+    "id": 64374,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.07142857142857142,
+    "name": "Franz Schreker",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Franz",
+     "surname": "Schreker"
+    }
+   },
+   {
+    "id": 62975,
+    "type": "composer",
+    "ensemble": null,
+    "participation": 0.07142857142857142,
+    "name": "Erich Wolfgang Korngold",
+    "person": {
+     "instrument": null,
+     "instrumentId": null,
+     "forename": "Erich Wolfgang",
+     "surname": "Korngold"
+    }
+   }
+  ],
+  "publishDate": "2026-09-11",
+  "title": "Tristan Generation",
+  "description": "",
+  "longDescription": "",
+  "id": "2de879fa-cd28-4b08-87c7-02534911dcba",
+  "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/3701624512654/main.jpg",
+  "tracks": [
+   {
+    "id": 139741849,
+    "duration": 367,
+    "position": 1,
+    "isrcs": [
+     "FR50X2526501"
+    ],
+    "piece": {
+     "id": 139741760,
+     "position": 0,
+     "title": "Tristan und Isolde WWV 90: Tristan! – Isolde! – Treuloser Holder! (Potion Scene, Act I) (Arr. J. Journaux for Piano)",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 139741759,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 139741758,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 61329,
+           "name": "Richard Wagner",
+           "forename": "Richard",
+           "surname": "Wagner"
+          }
+         ]
+        },
+        {
+         "key": "arrangement",
+         "authorType": "Arrangement",
+         "persons": [
+          {
+           "id": 42606332,
+           "name": "Juliette Journaux",
+           "forename": "Juliette",
+           "surname": "Journaux"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 61329,
+        "kind": "person",
+        "name": "Richard Wagner",
+        "forename": "Richard",
+        "surname": "Wagner"
+       },
+       "compositionYear": "1857",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": null,
+       "subtitle": null,
+       "title": "Tristan und Isolde WWV 90: Tristan! – Isolde! – Treuloser Holder! (Potion Scene, Act I) (Arr. J. Journaux for Piano)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139741847,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2025",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 42606332,
+        "kind": "person",
+        "name": "Juliette Journaux",
+        "forename": "Juliette",
+        "surname": "Journaux"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 139741758
+     }
+    }
+   },
+   {
+    "id": 139741857,
+    "duration": 201,
+    "position": 1,
+    "isrcs": [
+     "FR50X2526503"
+    ],
+    "piece": {
+     "id": 14046435,
+     "position": 0,
+     "title": "1. Stimme des Abends",
+     "descriptionName": null,
+     "number": null,
+     "workpart": {
+      "id": 14046434,
+      "isOverture": false,
+      "position": 0,
+      "title": "",
+      "work": {
+       "id": 14046429,
+       "authors": [
+        {
+         "key": "composer",
+         "authorType": "Composer",
+         "persons": [
+          {
+           "id": 86705,
+           "name": "Alexander von Zemlinsky",
+           "forename": "Alexander von",
+           "surname": "Zemlinsky"
+          }
+         ]
+        }
+       ],
+       "composer": {
+        "id": 86705,
+        "kind": "person",
+        "name": "Alexander von Zemlinsky",
+        "forename": "Alexander von",
+        "surname": "Zemlinsky"
+       },
+       "compositionYear": "1898",
+       "opusNumber": "",
+       "number": null,
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "title": "Fantasien über Gedichte von Richard Dehmel (Fantasies after Poems by Richard Dehmel) for Piano op. 9 (1898)"
+      }
+     }
+    },
+    "recording": {
+     "conductor": null,
+     "ensembles": [],
+     "id": 139741855,
+     "recordingDate": {
+      "fromKeyword": null,
+      "from": "2025",
+      "to": null
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 42606332,
+        "kind": "person",
+        "name": "Juliette Journaux",
+        "forename": "Juliette",
+        "surname": "Journaux"
+       },
+       "instrument": {
+        "id": 3256,
+        "title": "Piano"
+       }
+      }
+     ],
+     "work": {
+      "id": 14046429
+     }
+    }
+   }
+  ]
+ }
+}

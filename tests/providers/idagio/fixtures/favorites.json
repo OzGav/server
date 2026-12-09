@@ -1,0 +1,539 @@
+{
+ "albums": {
+  "results": [
+   {
+    "copyright": "2024 Deutsche Grammophon (DG)",
+    "copyrightYear": 2024,
+    "description": "",
+    "id": "4edcb7ea-42bd-43c1-81a3-df6357dfb7e1",
+    "imageUrl": "https://idagio-images.global.ssl.fastly.net/albums/00028948697403/main.jpg?_alt=sys/ph/artist-default.jpg",
+    "longDescription": "",
+    "participants": [
+     {
+      "id": 11038231,
+      "type": "soloist",
+      "name": "Rudolf Buchbinder",
+      "participation": 1,
+      "ensemble": null,
+      "person": {
+       "forename": "Rudolf",
+       "surname": "Buchbinder",
+       "instrument": "Piano",
+       "instrumentId": 3256
+      }
+     },
+     {
+      "id": 61368,
+      "type": "composer",
+      "name": "Johannes Brahms",
+      "participation": 1,
+      "ensemble": null,
+      "person": {
+       "forename": "Johannes",
+       "surname": "Brahms",
+       "instrument": null,
+       "instrumentId": null
+      }
+     }
+    ],
+    "publishDate": "2026-12-04",
+    "title": "Brahms – Reger: Song Transcriptions (Extended Edition)",
+    "upc": "00028948697403",
+    "uuid": "4edcb7ea-42bd-43c1-81a3-df6357dfb7e1"
+   }
+  ],
+  "meta": {
+   "count": 1,
+   "total": 1,
+   "limit": 20,
+   "cursor": {
+    "current": "0",
+    "next": null,
+    "prev": null
+   }
+  }
+ },
+ "tracks": {
+  "results": [
+   {
+    "id": 139810736,
+    "position": 2,
+    "duration": 602,
+    "blocked": false,
+    "blockedReasons": [],
+    "piece": {
+     "id": 6675965,
+     "title": "II. Adagio affettuoso ed appassionato",
+     "descriptionName": null,
+     "popularTitle": null,
+     "structuralSubtitle": null,
+     "subtitle": null,
+     "pieceName": null,
+     "position": 1,
+     "number": null,
+     "workpart": {
+      "id": 6675955,
+      "position": 0,
+      "isOverture": false,
+      "title": "",
+      "work": {
+       "authors": [
+        {
+         "authorType": "Composer",
+         "key": "composer",
+         "persons": [
+          {
+           "id": 61259,
+           "forename": "Ludwig van",
+           "name": "Ludwig van Beethoven",
+           "surname": "Beethoven"
+          }
+         ]
+        }
+       ],
+       "title": "String Quartet No. 1 in F major op. 18/1",
+       "id": 6675929,
+       "composer": {
+        "id": 61259,
+        "forename": "Ludwig van",
+        "name": "Ludwig van Beethoven",
+        "kind": "person",
+        "surname": "Beethoven"
+       },
+       "number": "",
+       "opusNumber": "op. 18/1",
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "compositionYear": "1799"
+      }
+     }
+    },
+    "recording": {
+     "id": 139810729,
+     "albums": [
+      "f78e86ad-fed0-473a-8a9e-570563357858"
+     ],
+     "conductor": null,
+     "ensembles": [
+      {
+       "id": 28074530,
+       "forename": "",
+       "name": "Quatuor Modigliani",
+       "kind": "ensemble",
+       "surname": ""
+      }
+     ],
+     "recordingDate": {
+      "from": "2024",
+      "fromKeyword": null,
+      "to": "2025"
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 12075988,
+        "forename": "Amaury",
+        "name": "Amaury Coeytaux",
+        "kind": "person",
+        "surname": "Coeytaux"
+       },
+       "instrument": {
+        "id": 3265,
+        "title": "Violin"
+       }
+      },
+      {
+       "person": {
+        "id": 28075979,
+        "forename": "Loïc",
+        "name": "Loïc Rio",
+        "kind": "person",
+        "surname": "Rio"
+       },
+       "instrument": {
+        "id": 3265,
+        "title": "Violin"
+       }
+      },
+      {
+       "person": {
+        "id": 19231476,
+        "forename": "Laurent",
+        "name": "Laurent Marfaing",
+        "kind": "person",
+        "surname": "Marfaing"
+       },
+       "instrument": {
+        "id": 3268,
+        "title": "Viola"
+       }
+      },
+      {
+       "person": {
+        "id": 19231235,
+        "forename": "François",
+        "name": "François Kieffer",
+        "kind": "person",
+        "surname": "Kieffer"
+       },
+       "instrument": {
+        "id": 3277,
+        "title": "Violoncello"
+       }
+      }
+     ],
+     "work": {
+      "id": 6675929
+     }
+    }
+   },
+   {
+    "id": 139810735,
+    "position": 1,
+    "duration": 552,
+    "blocked": false,
+    "blockedReasons": [],
+    "piece": {
+     "id": 6675960,
+     "title": "I. Allegro con brio",
+     "descriptionName": null,
+     "popularTitle": null,
+     "structuralSubtitle": null,
+     "subtitle": null,
+     "pieceName": null,
+     "position": 0,
+     "number": null,
+     "workpart": {
+      "id": 6675955,
+      "position": 0,
+      "isOverture": false,
+      "title": "",
+      "work": {
+       "authors": [
+        {
+         "authorType": "Composer",
+         "key": "composer",
+         "persons": [
+          {
+           "id": 61259,
+           "forename": "Ludwig van",
+           "name": "Ludwig van Beethoven",
+           "surname": "Beethoven"
+          }
+         ]
+        }
+       ],
+       "title": "String Quartet No. 1 in F major op. 18/1",
+       "id": 6675929,
+       "composer": {
+        "id": 61259,
+        "forename": "Ludwig van",
+        "name": "Ludwig van Beethoven",
+        "kind": "person",
+        "surname": "Beethoven"
+       },
+       "number": "",
+       "opusNumber": "op. 18/1",
+       "popularTitle": "",
+       "structuralSubtitle": "",
+       "subtitle": null,
+       "compositionYear": "1799"
+      }
+     }
+    },
+    "recording": {
+     "id": 139810729,
+     "albums": [
+      "f78e86ad-fed0-473a-8a9e-570563357858"
+     ],
+     "conductor": null,
+     "ensembles": [
+      {
+       "id": 28074530,
+       "forename": "",
+       "name": "Quatuor Modigliani",
+       "kind": "ensemble",
+       "surname": ""
+      }
+     ],
+     "recordingDate": {
+      "from": "2024",
+      "fromKeyword": null,
+      "to": "2025"
+     },
+     "soloists": [
+      {
+       "person": {
+        "id": 12075988,
+        "forename": "Amaury",
+        "name": "Amaury Coeytaux",
+        "kind": "person",
+        "surname": "Coeytaux"
+       },
+       "instrument": {
+        "id": 3265,
+        "title": "Violin"
+       }
+      },
+      {
+       "person": {
+        "id": 28075979,
+        "forename": "Loïc",
+        "name": "Loïc Rio",
+        "kind": "person",
+        "surname": "Rio"
+       },
+       "instrument": {
+        "id": 3265,
+        "title": "Violin"
+       }
+      },
+      {
+       "person": {
+        "id": 19231476,
+        "forename": "Laurent",
+        "name": "Laurent Marfaing",
+        "kind": "person",
+        "surname": "Marfaing"
+       },
+       "instrument": {
+        "id": 3268,
+        "title": "Viola"
+       }
+      },
+      {
+       "person": {
+        "id": 19231235,
+        "forename": "François",
+        "name": "François Kieffer",
+        "kind": "person",
+        "surname": "Kieffer"
+       },
+       "instrument": {
+        "id": 3277,
+        "title": "Violoncello"
+       }
+      }
+     ],
+     "work": {
+      "id": 6675929
+     }
+    }
+   }
+  ],
+  "meta": {
+   "count": 2,
+   "total": 2,
+   "limit": 20,
+   "cursor": {
+    "current": "0",
+    "next": null,
+    "prev": null
+   }
+  }
+ },
+ "recordings": {
+  "results": [
+   {
+    "id": 26252108,
+    "conductor": null,
+    "ensembles": [],
+    "soloists": [
+     {
+      "person": {
+       "id": 12436493,
+       "name": "Víkingur Ólafsson",
+       "forename": "Víkingur",
+       "kind": "person",
+       "surname": "Ólafsson"
+      },
+      "instrument": {
+       "id": 3256,
+       "title": "Piano"
+      }
+     }
+    ],
+    "tracks": [
+     {
+      "duration": 137,
+      "id": 26252116,
+      "piece": {
+       "id": 11714072
+      },
+      "recording": {
+       "id": 26252108
+      }
+     },
+     {
+      "duration": 250,
+      "id": 26252121,
+      "piece": {
+       "id": 11714075
+      },
+      "recording": {
+       "id": 26252108
+      }
+     },
+     {
+      "duration": 211,
+      "id": 26252126,
+      "piece": {
+       "id": 11714078
+      },
+      "recording": {
+       "id": 26252108
+      }
+     }
+    ],
+    "work": {
+     "id": 11714066,
+     "composer": {
+      "id": 61217,
+      "name": "Johann Sebastian Bach",
+      "forename": "Johann Sebastian",
+      "kind": "person",
+      "surname": "Bach"
+     },
+     "title": "Concerto for Keyboard in D minor BWV 974 (after A. Marcello: Oboe Concerto S. Z799)",
+     "authors": [
+      {
+       "key": "composer",
+       "authorType": "Composer",
+       "persons": [
+        {
+         "id": 61217,
+         "name": "Johann Sebastian Bach",
+         "forename": "Johann Sebastian",
+         "surname": "Bach"
+        }
+       ]
+      },
+      {
+       "key": "composer_original_work",
+       "authorType": "Composer original work",
+       "persons": [
+        {
+         "id": 63076,
+         "name": "Alessandro Marcello",
+         "forename": "Alessandro",
+         "surname": "Marcello"
+        }
+       ]
+      }
+     ],
+     "catalogueId": "",
+     "number": "",
+     "opusNumber": "",
+     "popularTitle": "",
+     "structuralSubtitle": "",
+     "subtitle": null,
+     "compositionYear": "1713",
+     "workparts": [
+      {
+       "id": 11714071,
+       "isOverture": false,
+       "pieces": [
+        {
+         "id": 11714072,
+         "descriptionName": "",
+         "number": null,
+         "pieceName": null,
+         "popularTitle": null,
+         "position": 0,
+         "strippedTitle": "(Andante)",
+         "structuralSubtitle": null,
+         "subtitle": null,
+         "title": "I. (Andante)"
+        },
+        {
+         "id": 11714075,
+         "descriptionName": "",
+         "number": null,
+         "pieceName": null,
+         "popularTitle": null,
+         "position": 1,
+         "strippedTitle": "Adagio",
+         "structuralSubtitle": null,
+         "subtitle": null,
+         "title": "II. Adagio"
+        },
+        {
+         "id": 11714078,
+         "descriptionName": "",
+         "number": null,
+         "pieceName": null,
+         "popularTitle": null,
+         "position": 2,
+         "strippedTitle": "Presto",
+         "structuralSubtitle": null,
+         "subtitle": null,
+         "title": "III. Presto"
+        }
+       ],
+       "position": 0,
+       "title": ""
+      }
+     ]
+    },
+    "albums": [
+     "6e882d8e-2101-46cb-9d60-a501046cd4c9"
+    ],
+    "recordingDate": {
+     "fromKeyword": "℗",
+     "from": "2018",
+     "to": null
+    },
+    "blocked": false,
+    "blockedReasons": []
+   }
+  ],
+  "meta": {
+   "count": 1,
+   "total": 1,
+   "limit": 20,
+   "cursor": {
+    "current": "0",
+    "next": null,
+    "prev": null
+   }
+  }
+ },
+ "artists": {
+  "results": [
+   {
+    "id": 12436493,
+    "name": "Víkingur Ólafsson",
+    "forename": "Víkingur",
+    "kind": "person",
+    "surname": "Ólafsson",
+    "imageUrl": "https://idagio-images.global.ssl.fastly.net/artists/12436493/main.jpg",
+    "functions": [
+     "composer",
+     "soloist"
+    ],
+    "rolesPlayback": {
+     "composer": 1800,
+     "performer": 17330
+    },
+    "rolesPopularity": {
+     "composer": 0.0057107329,
+     "performer": 0.3781712029
+    },
+    "numRecordingsAsComposer": 0,
+    "numRecordingsAsPerformer": 0,
+    "numAlbumsAsParticipant": 0
+   }
+  ],
+  "meta": {
+   "count": 1,
+   "total": 1,
+   "limit": 20,
+   "cursor": {
+    "current": "0",
+    "next": null,
+    "prev": null
+   }
+  }
+ }
+}

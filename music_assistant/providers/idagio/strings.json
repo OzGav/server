@@ -1,0 +1,22 @@
+{
+  "config_entries": {
+    "quality": {
+      "label": "Stream quality",
+      "description": "The highest quality to request from IDAGIO. IDAGIO sends a lower one when your plan does not include it.",
+      "options": {
+        "90": "Lossless (FLAC)",
+        "70": "High (AAC 320 kbps)",
+        "50": "Normal (AAC 160 kbps)"
+      }
+    }
+  },
+  "manifest": {
+    "description": "Stream IDAGIO's classical music catalogue, with works, movements and performers."
+  },
+  "errors": {
+    "paid_plan_required": "This provider requires a Premium Audio plan",
+    "login_rejected": "IDAGIO did not accept this email and password. Check them and try again.",
+    "favorite_refused": "IDAGIO did not accept this change to your favourites.",
+    "app_values_missing": "This Music Assistant build has no IDAGIO app values, so it cannot connect to IDAGIO."
+  }
+}
